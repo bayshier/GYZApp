@@ -293,6 +293,10 @@ function needSession() {
 async function cmdWhoami() {
   if (!jj.hasSession()) return needSession();
   const me = await jj.whoami();
+  if (!me.uid) {
+    console.log(bad('sessionid 无效或已过期（接口返回空用户）'));
+    return needSession();
+  }
   console.log(ok('已登录掘金：' + (me.name || '(无名)') + '  uid=' + me.uid));
 
   const state = loadState();
@@ -323,6 +327,10 @@ async function cmdPush(args) {
   if (!dryRun && !jj.hasSession()) return needSession();
 
   const me = dryRun ? { uid: 'dry-run' } : await jj.whoami();
+  if (!dryRun && !me.uid) {
+    console.log(bad('sessionid 无效或已过期'));
+    return needSession();
+  }
   if (!dryRun && !state.uid) state.uid = me.uid;
 
   const catMap = dryRun ? {} : await resolveCategories();
@@ -511,6 +519,10 @@ async function cmdPull(args) {
   const state = loadState();
   const tax = loadTaxonomy();
   const me = await jj.whoami();
+  if (!me.uid) {
+    console.log(bad('sessionid 无效或已过期'));
+    return needSession();
+  }
   state.uid = me.uid;
 
   console.log(color('\n拉取掘金文章（' + (me.name || me.uid) + '）\n', C.bold));
