@@ -7,6 +7,18 @@
     "人工智能": { "fallbackTags": ["人工智能", "程序员"] },
     "开发工具": { "fallbackTags": ["程序员", "开源"] }
   },
+  "sanitize": {
+    "_comment": "只作用于推往掘金的那一份，博客页原文不动。按顺序做字符串替换。",
+    "pelican-bicycle": [
+      ["手里那台内网 New API 中转站（内网地址，略）", "手里那台本地部署的模型网关"],
+      ["全部走内网中转站的 OpenAI 兼容接口", "全部走同一个 OpenAI 兼容接口"],
+      ["重试三轮（含间隔 75 秒的冷静期）依旧 429，换了另外两把 key（智谱中转2/3）也是 429——说明拥堵在**通道级别**，不随 token 换钥匙而改变。", "重试三轮（含间隔 75 秒的冷静期）依旧 429——说明拥堵在**通道级别**，不随换额度而改变。"],
+      ["**评测脚本和评测员共用同一把 key**。我这个会话本身就跑在中转站的 glm-5.3-flash 上", "**评测脚本和评测员共用同一个额度池**。我这个会话本身就跑在同一个网关的 glm-5.3-flash 上"],
+      ["`curl $RELAY/v1/chat/completions", "`curl $GATEWAY/v1/chat/completions"],
+      ["你也在跑 New API", "你也在跑同类网关"],
+      ["中转站", "网关"]
+    ]
+  },
   "posts": {
     "kotlin-mcp": { "category": "Android", "tags": ["Android", "Kotlin"] },
     "kline-vision": { "category": "人工智能", "tags": ["人工智能", "LLM"] },

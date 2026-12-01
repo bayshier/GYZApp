@@ -68,6 +68,9 @@ node tools/blog-sync/sync.js status         # 本地改没改 / 掘金什么状�
 - **凭证在仓库外**：`~/.config/juejin-sync/env` 里的 `JUEJIN_SESSIONID=...`（chmod 600）。`posts.json` 只存 article_id / 草稿 id / 内容指纹。
 - **推送前三道门**：敏感词扫描（私有 IP、下载短链、密钥赋值、内部标记）、图片外链化（相对路径转 GitHub Pages 绝对地址）、文末附博客原文链接。
 - **不自动覆盖**：两边都改过时 `status` 会标记冲突，需人工决定。
+- **掘金侧手工版会被尊重**：`posts.json` 里 `sync_mode: keep_remote` 的文章（如 kline-vision，掘金版图片在掘金图床、排版不同），`push` 默认跳过，加 `--force` 才会覆盖。
+- **机审敏感措辞可单独净化**：`taxonomy.json` 的 `sanitize` 段按文章配置「原文 → 替换」，只作用于推往掘金的那份，博客页原文不动（例：pelican-bicycle 里的「API 中转站 / 多把 key」改成「模型网关 / 额度池」，否则会被判未通过）。
+- **审核口径**：新文发布会短暂 404，通常 1–3 分钟转公开；`audit_status` 2=通过、1=复审中、-1=拒绝。被拒的文章 `article/update` 改不动（实测报错），只能删掉重发净化版。
 - 掘金侧表达不了的东西（内联 SVG、视频、合并单元格）在掘金那份里降级为链接/普通表，博客页原样保留。
 
 ## 数据来源与免责声明

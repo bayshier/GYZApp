@@ -228,6 +228,10 @@ async function deleteDraft(draftId) {
   }
 }
 
+async function deleteArticle(articleId) {
+  return await call('/content_api/v1/article/delete', { article_id: String(articleId) });
+}
+
 async function updateDraft(draft) {
   const payload = {
     id: String(draft.draftId),
@@ -373,6 +377,7 @@ module.exports = {
   createDraft,
   updateDraft,
   deleteDraft,
+  deleteArticle,
   publishDraft,
   updateArticle,
   articleDetail,

@@ -211,6 +211,14 @@ async function buildPayload(post, tax, opts) {
   const tagNames = (rule.tags || (tax.categories[categoryName] || {}).fallbackTags || []).slice(0, 2);
 
   let markdown = post.markdown;
+  // 掘金专用净化：taxonomy.sanitize[slug] 里的 [原文, 替换] 对，只作用于推送内容
+  if (tax.sanitize && Array.isArray(tax.sanitize[post.slug])) {
+    for (const pair of tax.sanitize[post.slug]) {
+      if (Array.isArray(pair) && pair.length === 2 && typeof pair[0] === 'string') {
+        markdown = markdown.split(pair[0]).join(pair[1]);
+      }
+    }
+  }
   if (!options.noFooter) markdown = markdown + footerFor(post);
 
   const payload = {

@@ -2,7 +2,7 @@
   "version": 1,
   "site": "https://bayshier.github.io/GYZApp/",
   "uid": "4248168660742472",
-  "updatedAt": "2026-12-01T06:43:12.955Z",
+  "updatedAt": "2026-12-01T06:56:18.123Z",
   "posts": {
     "kotlin-mcp": {
       "source": "html",
@@ -200,10 +200,10 @@
     "pelican-bicycle": {
       "source": "html",
       "file": "blog-pelican-bicycle.html",
-      "article_id": "7714067225170247734",
-      "draft_id": "7714118625019363362",
-      "local_synced_hash": "d409b01af6235a17",
-      "last_sync": "2026-12-01T06:03:50.685Z",
+      "article_id": "7714110672728653843",
+      "draft_id": "7714002452991016996",
+      "local_synced_hash": "2e1a93bbe47baf5e",
+      "last_sync": "2026-12-01T06:56:17.335Z",
       "title": "鹈鹕骑自行车测试：9 个国产模型同台竞技",
       "brief": "经典 AI 考题「鹈鹕骑自行车」，一支清一色国产阵容：智谱 GLM、通义千问、DeepSeek、通义万相。SVG 组先卷代码与结构（全员动态骑行），文生图组再卷画面与题意，附全部原始作品。",
       "tags": [
@@ -211,7 +211,7 @@
         "LLM"
       ],
       "category": "人工智能",
-      "published_at": "2026-12-01T06:43:07.761Z"
+      "published_at": "2026-12-01T06:56:18.123Z"
     },
     "pelican-isle": {
       "source": "html",
