@@ -37,20 +37,37 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function readSessionId() {
-  if (process.env.JUEJIN_SESSIONID) return process.env.JUEJIN_SESSIONID.trim();
-  try {
-    const txt = fs.readFileSync(ENV_FILE, 'utf8');
-    const m = txt.match(/^\s*JUEJIN_SESSIONID\s*=\s*(.+)$/m);
-    if (m) return m[1].trim().replace(/^["']|["']$/g, '');
-  } catch (err) {
-    return '';
+function readCredential() {
+  if (process.env.JUEJIN_COOKIE) {
+    return { header: process.env.JUEJIN_COOKIE.trim(), kind: 'cookie' };
   }
-  return '';
+  if (process.env.JUEJIN_SESSIONID) {
+    return { header: 'sessionid=' + process.env.JUEJIN_SESSIONID.trim(), kind: 'session' };
+  }
+  let txt = '';
+  try {
+    txt = fs.readFileSync(ENV_FILE, 'utf8');
+  } catch (err) {
+    return { header: '', kind: 'none' };
+  }
+  const full = txt.match(/^\s*JUEJIN_COOKIE\s*=\s*(.+)$/m);
+  if (full) return { header: full[1].trim().replace(/^["']|["']$/g, ''), kind: 'cookie' };
+
+  const sid = txt.match(/^\s*JUEJIN_SESSIONID\s*=\s*(.+)$/m);
+  if (sid) {
+    return { header: 'sessionid=' + sid[1].trim().replace(/^["']|["']$/g, ''), kind: 'session' };
+  }
+  return { header: '', kind: 'none' };
 }
 
 function hasSession() {
-  return !!readSessionId();
+  return !!readCredential().header;
+}
+
+// 只回报来源和长度，不回报内容，方便排查「值贴错了」
+function credentialInfo() {
+  const c = readCredential();
+  return { kind: c.kind, length: c.header.length };
 }
 
 function deviceUuid() {
@@ -85,7 +102,7 @@ async function rawRequest(pathname, payload, opts) {
     'User-Agent': UA,
     Referer: 'https://juejin.cn/',
     Origin: 'https://juejin.cn',
-    Cookie: 'sessionid=' + readSessionId()
+    Cookie: readCredential().header
   };
   if (method === 'POST') headers['Content-Type'] = 'application/json';
 
@@ -321,6 +338,7 @@ module.exports = {
   API,
   ENV_FILE,
   hasSession,
+  credentialInfo,
   whoami,
   listDrafts,
   getDraft,

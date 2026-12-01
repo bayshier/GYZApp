@@ -276,17 +276,31 @@ async function cmdCheck() {
 // ---------------------------------------------------------------- whoami
 
 function needSession() {
-  console.error(bad('没有找到 sessionid'));
+  console.error(bad('没有可用的掘金凭证（未配置或已失效）'));
   console.error('');
-  console.error('  从浏览器取：登录 juejin.cn → F12 → Application → Cookies → https://juejin.cn');
-  console.error('  复制 sessionid 的值，然后执行：');
+  console.error('  取法：登录 juejin.cn → F12 → Application → Cookies → https://juejin.cn');
+  console.error('  找到名为 sessionid 的那一行，复制它的值（几十位、无空格）');
   console.error('');
-  console.error('    mkdir -p ~/.config/juejin-sync');
-  console.error('    chmod 700 ~/.config/juejin-sync');
-  console.error('    echo "JUEJIN_SESSIONID=把值粘在这里" > ~/.config/juejin-sync/env');
+  console.error('  方式一（只要 sessionid）：');
+  console.error('    mkdir -p ~/.config/juejin-sync && chmod 700 ~/.config/juejin-sync');
+  console.error('    printf "JUEJIN_SESSIONID=%s\\n" "粘在这里" > ~/.config/juejin-sync/env');
   console.error('    chmod 600 ~/.config/juejin-sync/env');
   console.error('');
+  console.error('  方式二（整条 Cookie 头，更保险）：');
+  console.error('    F12 → Network → 任一 api.juejin.cn 请求 → 请求头里整行 Cookie 复制');
+  console.error('    printf "JUEJIN_COOKIE=%s\\n" "粘在这里" > ~/.config/juejin-sync/env');
+  console.error('');
   console.error('  这个文件在仓库外，永远不会被提交。');
+  return 2;
+}
+
+function rejectCredential() {
+  const ci = jj.credentialInfo();
+  console.log(bad('凭证无效或已过期（掘金接口返回空用户）'));
+  console.log(info('已读取：' + (ci.kind === 'cookie' ? '整条 Cookie' : 'sessionid') +
+    '，长度 ' + ci.length + ' 字符'));
+  console.log(info('正常的 sessionid 是几十位十六进制串，且只对登录状态有效'));
+  console.log(info('重新取一次：juejin.cn → F12 → Application → Cookies → sessionid'));
   return 2;
 }
 
@@ -294,8 +308,13 @@ async function cmdWhoami() {
   if (!jj.hasSession()) return needSession();
   const me = await jj.whoami();
   if (!me.uid) {
-    console.log(bad('sessionid 无效或已过期（接口返回空用户）'));
-    return needSession();
+    const ci = jj.credentialInfo();
+    console.log(bad('凭证无效或已过期（掘金接口返回空用户）'));
+    console.log(info('已读取：' + (ci.kind === 'cookie' ? '整条 Cookie' : 'sessionid') +
+      '，长度 ' + ci.length + ' 字符'));
+    console.log(info('正常的 sessionid 是几十位十六进制串，且只对登录状态有效'));
+    console.log(info('重新取一次：juejin.cn → F12 → Application → Cookies → sessionid'));
+    return 2;
   }
   console.log(ok('已登录掘金：' + (me.name || '(无名)') + '  uid=' + me.uid));
 
@@ -327,10 +346,7 @@ async function cmdPush(args) {
   if (!dryRun && !jj.hasSession()) return needSession();
 
   const me = dryRun ? { uid: 'dry-run' } : await jj.whoami();
-  if (!dryRun && !me.uid) {
-    console.log(bad('sessionid 无效或已过期'));
-    return needSession();
-  }
+  if (!dryRun && !me.uid) return rejectCredential();
   if (!dryRun && !state.uid) state.uid = me.uid;
 
   const catMap = dryRun ? {} : await resolveCategories();
@@ -519,10 +535,7 @@ async function cmdPull(args) {
   const state = loadState();
   const tax = loadTaxonomy();
   const me = await jj.whoami();
-  if (!me.uid) {
-    console.log(bad('sessionid 无效或已过期'));
-    return needSession();
-  }
+  if (!me.uid) return rejectCredential();
   state.uid = me.uid;
 
   console.log(color('\n拉取掘金文章（' + (me.name || me.uid) + '）\n', C.bold));
