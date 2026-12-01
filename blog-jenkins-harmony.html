@@ -37,6 +37,11 @@
 
         <h2>一、为什么要做双端流水线</h2>
 
+        <figure>
+            <img class="wide" src="image/showcase/jenkins-harmony.png" alt="双端流水线结构：GitLab 推送到 Android 与 HarmonyOS 产物" loading="lazy">
+            <figcaption>流水线结构：一次推送触发单条 Jenkins 流水线，双端并行产出，各自走自己的分发渠道</figcaption>
+        </figure>
+
         <p>股宇宙现在有两个端：<strong>Android</strong>（Kotlin + Compose）和<strong>鸿蒙 HarmonyOS</strong>（ArkTS + ArkUI，DevEco Studio 构建）。在此之前，每次发版是这样的：</p>
 
         <ul>

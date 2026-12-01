@@ -37,6 +37,11 @@
 
         <h2>一、体系总览</h2>
 
+        <figure>
+            <img class="wide" src="image/showcase/jenkins-notify.png" alt="通知链路：GitLab Webhook 到企业微信机器人" loading="lazy">
+            <figcaption>通知链路四段：Webhook 触发 → 参数化构建 → 蒲公英上传 → 机器人推群，底下是保证不重复刷屏的三道去重</figcaption>
+        </figure>
+
         <p>代码从 GitLab 推送开始，到两个企业微信群收到消息为止，全链路自动完成，平均耗时 <strong>4~5 分钟</strong>（编译约 4 分钟 + 上传通知约 1 分钟）。</p>
 
         <pre><code>开发者 push

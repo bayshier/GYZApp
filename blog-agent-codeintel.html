@@ -35,6 +35,11 @@
 
         <h2>一个所有 AI 编程用户都见过的场面</h2>
 
+        <figure>
+            <img class="wide" src="image/showcase/agent-codeintel.png" alt="Agent 代码理解：从全仓库 grep 到问索引" loading="lazy">
+            <figcaption>索引层的数据流：一次构建，之后 Agent 只问索引、只拿命中片段</figcaption>
+        </figure>
+
         <p>让 Claude Code 改一处半年前写的老代码，它的开场永远是：<em>"我先看看项目结构"</em>——然后 ls、grep、cat 一路翻下去，输出里全是"我再看看这个文件"。每一步都在烧 token，每一分钟都在等它重新发现你早就知道的事。</p>
 
         <p>这不是模型的错。模型每次会话都是失忆的，<strong>它对代码库的全部理解都要现场重建</strong>。重建的成本，就是你账单上那行"上下文 token"。</p>

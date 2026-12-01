@@ -34,6 +34,11 @@
             <p>沙箱运行器解析了配置、却对每一次真实执行直接崩溃。我们没有绕过它，而是给它办了一场葬礼——把"运行器不可用"做成产品的 fail-closed 行为。这就是 harness 工程：可靠性不是承诺出来的，是设计出失败方式。</p>
         </blockquote>
 
+        <figure>
+            <img class="wide" src="image/showcase/agent-harness.png" alt="Harness 五组件与 fail-closed 沙箱终端输出" loading="lazy">
+            <figcaption>上：Harness 四个约束面；下：harness-engineering 本地实跑输出——沙箱不可用时执行被直接拒绝（fail-closed），不是降级放行</figcaption>
+        </figure>
+
         <p><a href="blog-agent-codeintel.html">上一篇</a>讲了索引层：让 AI 不再花 token 重新发现代码库。这一篇往上一层——<strong>运行时（Harness）</strong>：Agent 循环本身需要什么骨架，才能从"能跑的 demo"变成"敢上生产的系统"。</p>
 
         <h2>先对齐术语：framework ≠ harness</h2>

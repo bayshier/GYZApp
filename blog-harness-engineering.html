@@ -37,6 +37,11 @@
 
         <h2>这个词从哪来</h2>
 
+        <figure>
+            <img class="wide" src="image/showcase/harness-engineering.png" alt="多 Agent 协同架构与本地实跑终端输出" loading="lazy">
+            <figcaption>上：Orchestrator / Worker / Sandbox / 事件四层；下：本地实跑输出——任务 DAG 依次 claim，越权升级只允许一次，技能进化带 commit 与回滚</figcaption>
+        </figure>
+
         <p>2026 年 2 月，OpenAI 发了篇工程博文《<strong>Harness Engineering: Leveraging Codex in an Agent-First World</strong>》（Ryan Lopopolo），第一次把这个行业暗语钉在了明面上：harness 是<strong>连接模型与工具、权限、环境的那一层</strong>，用 OODA 循环（Observe / Orient / Decide / Act）刻画。往前追溯，Anthropic 的《Effective Harnesses for Long-Running Agents》是它的思想前身；往后，Lilian Weng 写了《Harness Engineering for Self-Improvement》，martinfowler.com 和 Addy Osmani 跟进同题——半年内它从暗语变成了正式学科。</p>
 
         <p>头部格局：DSH 189k★（TS）、LangGraph 40k★（Python）、autoresearch 94k★（Python）、microsandbox（Rust）、E2B/Daytona（Go）。<strong>Kotlin 空无一人</strong>——所以我用 Kotlin 写了一个参考实现：<a href="https://github.com/bayshier/harness-engineering" target="_blank" rel="noopener">bayshier/harness-engineering</a>，五个组件全部可运行，demo 离线可跑（不需要 LLM key）。</p>
