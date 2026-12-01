@@ -217,6 +217,17 @@ async function createDraft(draft) {
   };
 }
 
+async function deleteDraft(draftId) {
+  const id = String(draftId);
+  try {
+    return await call('/content_api/v1/article_draft/delete', { draft_id: id });
+  } catch (err) {
+    if (err.code !== 'API' || err.errNo === 403) throw err;
+    // 老的网关路由名，部分账号仍走这条
+    return await call('/content_api/v1/article_draft/remove', { draft_id: id });
+  }
+}
+
 async function updateDraft(draft) {
   const payload = {
     id: String(draft.draftId),
@@ -351,6 +362,7 @@ module.exports = {
   getDraft,
   createDraft,
   updateDraft,
+  deleteDraft,
   publishDraft,
   updateArticle,
   articleDetail,
