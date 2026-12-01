@@ -392,6 +392,16 @@ async function cmdPush(args) {
     const tagIds = payload.tagNames.map(tagIdOf).filter(Boolean);
     const dropped = payload.tagNames.filter((t) => !tagIdOf(t));
 
+    const rec = state.posts[post.slug] || (state.posts[post.slug] = {
+      source: 'html', file: post.file, article_id: '', draft_id: ''
+    });
+
+    // 掘金侧是手工发布的版本（自传图床、不同排版），默认不覆盖
+    if (rec.sync_mode === 'keep_remote' && !force) {
+      console.log(info(post.slug + '：掘金侧为手工版本，保持原样（要覆盖加 --force）'));
+      continue;
+    }
+
     if (payload.sensitive.length && !force) {
       console.log(bad(post.slug + '：有敏感内容，已跳过（确认无误可加 --force）'));
       for (const h of payload.sensitive.slice(0, 5)) {
@@ -408,10 +418,6 @@ async function cmdPush(args) {
       failed++;
       continue;
     }
-
-    const rec = state.posts[post.slug] || (state.posts[post.slug] = {
-      source: 'html', file: post.file, article_id: '', draft_id: ''
-    });
 
     if (dryRun) {
       console.log(ok(post.slug) + color('  [' + payload.categoryName + '] 标签 ' +
@@ -535,10 +541,15 @@ async function cmdPublish(args) {
   }
 
   console.log(color('\n准备发布 ' + targets.length + ' 篇：' + targets.map((t) => t.slug).join(', ') + '\n', C.bold));
+  const tax = loadTaxonomy();
+  const allPosts = loadAll();
   let failed = 0;
   for (const t of targets) {
     try {
-      const res = await jj.publishDraft(t.rec.draft_id, []);
+      const post = allPosts.find((p) => p.slug === t.slug);
+      const mdLen = post ? (await buildPayload(post, tax, {})).markdown.length : 0;
+      const res = await jj.publishDraft(t.rec.draft_id, [], mdLen);
+      if (!res.articleId) throw new Error('发布返回里没有 article_id');
       t.rec.article_id = res.articleId;
       t.rec.published_at = new Date().toISOString();
       saveState(state);

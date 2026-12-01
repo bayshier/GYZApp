@@ -2,27 +2,28 @@
   "version": 1,
   "site": "https://bayshier.github.io/GYZApp/",
   "uid": "4248168660742472",
-  "updatedAt": "2026-12-01T06:03:55.603Z",
+  "updatedAt": "2026-12-01T06:43:12.955Z",
   "posts": {
     "kotlin-mcp": {
       "source": "html",
       "file": "blog-kotlin-mcp.html",
-      "article_id": "",
-      "draft_id": "7714005459976355876",
+      "article_id": "7714118625019772962",
+      "draft_id": "7714005459976650788",
       "local_synced_hash": "6996761b27a385be",
-      "last_sync": "2026-12-01T06:03:43.175Z",
+      "last_sync": "2026-12-01T06:40:05.878Z",
       "title": "我给 AI 写了两个 Kotlin MCP 服务器——看懂 A股 + 操控安卓",
       "brief": "用 Kotlin + 官方 MCP SDK 写了两个 MCP 服务器：看懂 A股的 kline-mcp 与操控安卓的 android-mcp。架构决策与那些搜索引擎搜不到的坑。",
       "tags": [
         "Android",
         "Kotlin"
       ],
-      "category": "Android"
+      "category": "Android",
+      "published_at": "2026-12-01T06:40:10.366Z"
     },
     "agent-codeintel": {
       "source": "html",
       "file": "blog-agent-codeintel.html",
-      "article_id": "",
+      "article_id": "7714067225170198582",
       "draft_id": "7714118505071296512",
       "local_synced_hash": "62aceaa1bc655955",
       "last_sync": "2026-12-01T06:03:20.616Z",
@@ -32,12 +33,13 @@
         "人工智能",
         "后端"
       ],
-      "category": "人工智能"
+      "category": "人工智能",
+      "published_at": "2026-12-01T06:42:43.100Z"
     },
     "agent-harness": {
       "source": "html",
       "file": "blog-agent-harness.html",
-      "article_id": "",
+      "article_id": "7714067225170214966",
       "draft_id": "7714044061528588303",
       "local_synced_hash": "ad5089ab6bf07325",
       "last_sync": "2026-12-01T06:03:23.103Z",
@@ -47,12 +49,13 @@
         "人工智能",
         "后端"
       ],
-      "category": "人工智能"
+      "category": "人工智能",
+      "published_at": "2026-12-01T06:42:45.425Z"
     },
     "agent-skill-evolution": {
       "source": "html",
       "file": "blog-agent-skill-evolution.html",
-      "article_id": "",
+      "article_id": "7714110672728440851",
       "draft_id": "7713920207136178191",
       "local_synced_hash": "689dba4554723480",
       "last_sync": "2026-12-01T06:03:25.585Z",
@@ -62,12 +65,13 @@
         "人工智能",
         "后端"
       ],
-      "category": "人工智能"
+      "category": "人工智能",
+      "published_at": "2026-12-01T06:42:47.949Z"
     },
     "destroy-web": {
       "source": "html",
       "file": "blog-destroy-web.html",
-      "article_id": "",
+      "article_id": "7714110672728457235",
       "draft_id": "7713920207136194575",
       "local_synced_hash": "dbb33b1bd787516b",
       "last_sync": "2026-12-01T06:03:28.084Z",
@@ -77,12 +81,13 @@
         "前端",
         "JavaScript"
       ],
-      "category": "前端"
+      "category": "前端",
+      "published_at": "2026-12-01T06:42:50.572Z"
     },
     "floorplan-web": {
       "source": "html",
       "file": "blog-floorplan-web.html",
-      "article_id": "",
+      "article_id": "7714067225170231350",
       "draft_id": "7714118625019346978",
       "local_synced_hash": "d6781609aa2111a0",
       "last_sync": "2026-12-01T06:03:30.596Z",
@@ -92,12 +97,13 @@
         "前端",
         "Three.js"
       ],
-      "category": "前端"
+      "category": "前端",
+      "published_at": "2026-12-01T06:42:53.027Z"
     },
     "harness-engineering": {
       "source": "html",
       "file": "blog-harness-engineering.html",
-      "article_id": "",
+      "article_id": "7714002452990885924",
       "draft_id": "7714044061528604687",
       "local_synced_hash": "d77b4a2180c11679",
       "last_sync": "2026-12-01T06:03:33.080Z",
@@ -107,12 +113,13 @@
         "人工智能",
         "后端"
       ],
-      "category": "人工智能"
+      "category": "人工智能",
+      "published_at": "2026-12-01T06:42:55.423Z"
     },
     "jenkins-harmony": {
       "source": "html",
       "file": "blog-jenkins-harmony.html",
-      "article_id": "",
+      "article_id": "7714005459976683556",
       "draft_id": "7714044061528621071",
       "local_synced_hash": "75c5e33928a77753",
       "last_sync": "2026-12-01T06:03:35.618Z",
@@ -122,12 +129,13 @@
         "Jenkins",
         "CI/CD"
       ],
-      "category": "后端"
+      "category": "后端",
+      "published_at": "2026-12-01T06:42:58.178Z"
     },
     "jenkins-notify": {
       "source": "html",
       "file": "blog-jenkins-notify.html",
-      "article_id": "",
+      "article_id": "7714005459976699940",
       "draft_id": "7714044061528637455",
       "local_synced_hash": "d89582d1924246b6",
       "last_sync": "2026-12-01T06:03:38.092Z",
@@ -137,14 +145,15 @@
         "Jenkins",
         "CI/CD"
       ],
-      "category": "后端"
+      "category": "后端",
+      "published_at": "2026-12-01T06:43:00.622Z"
     },
     "kline-vision": {
       "source": "html",
       "file": "blog-kline-vision.html",
-      "article_id": "",
-      "draft_id": "7714044061528653839",
-      "local_synced_hash": "52367d23de8007da",
+      "article_id": "7677033757719494691",
+      "draft_id": "",
+      "local_synced_hash": "",
       "last_sync": "2026-12-01T06:03:40.611Z",
       "title": "宇树腰斩这4天，我让 AI 读了读它的K线——它回了四个字：瀑布线",
       "brief": "宇树上市4天腰斩，我让 AI 读了读它的K线——它回了四个字：瀑布线。kline-vision：渲染K线图喂给视觉大模型，3/3 盲测全对，附标签由构造保证的评测集。",
@@ -152,12 +161,14 @@
         "人工智能",
         "LLM"
       ],
-      "category": "人工智能"
+      "category": "人工智能",
+      "sync_mode": "keep_remote",
+      "note": "掘金版为手工发布（Setext 标题、图片在掘金图床），push 默认不覆盖"
     },
     "nikki-match3": {
       "source": "html",
       "file": "blog-nikki-match3.html",
-      "article_id": "",
+      "article_id": "7714110672728473619",
       "draft_id": "7714118505071329280",
       "local_synced_hash": "1f0f8d3ae682532b",
       "last_sync": "2026-12-01T06:03:45.615Z",
@@ -167,12 +178,13 @@
         "前端",
         "JavaScript"
       ],
-      "category": "前端"
+      "category": "前端",
+      "published_at": "2026-12-01T06:43:03.063Z"
     },
     "openstock": {
       "source": "html",
       "file": "blog-openstock.html",
-      "article_id": "",
+      "article_id": "7714005459976716324",
       "draft_id": "7713892691965296674",
       "local_synced_hash": "3ee3c8f76aede246",
       "last_sync": "2026-12-01T06:03:48.102Z",
@@ -182,12 +194,13 @@
         "前端",
         "Next.js"
       ],
-      "category": "前端"
+      "category": "前端",
+      "published_at": "2026-12-01T06:43:05.430Z"
     },
     "pelican-bicycle": {
       "source": "html",
       "file": "blog-pelican-bicycle.html",
-      "article_id": "",
+      "article_id": "7714067225170247734",
       "draft_id": "7714118625019363362",
       "local_synced_hash": "d409b01af6235a17",
       "last_sync": "2026-12-01T06:03:50.685Z",
@@ -197,12 +210,13 @@
         "人工智能",
         "LLM"
       ],
-      "category": "人工智能"
+      "category": "人工智能",
+      "published_at": "2026-12-01T06:43:07.761Z"
     },
     "pelican-isle": {
       "source": "html",
       "file": "blog-pelican-isle.html",
-      "article_id": "",
+      "article_id": "7714002452990902308",
       "draft_id": "7713892691965329442",
       "local_synced_hash": "7adcd997dc21caa2",
       "last_sync": "2026-12-01T06:03:53.099Z",
@@ -212,12 +226,13 @@
         "前端",
         "Three.js"
       ],
-      "category": "前端"
+      "category": "前端",
+      "published_at": "2026-12-01T06:43:10.446Z"
     },
     "resinisland": {
       "source": "html",
       "file": "blog-resinisland.html",
-      "article_id": "",
+      "article_id": "7714067225170264118",
       "draft_id": "7713920207136210959",
       "local_synced_hash": "273e51c4f0accd0c",
       "last_sync": "2026-12-01T06:03:55.602Z",
@@ -227,7 +242,8 @@
         "前端",
         "Three.js"
       ],
-      "category": "前端"
+      "category": "前端",
+      "published_at": "2026-12-01T06:43:12.955Z"
     }
   }
 }

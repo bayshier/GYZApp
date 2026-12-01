@@ -153,7 +153,7 @@ async function call(pathname, payload, opts) {
         // 40001 之类是参数或额度问题，重试无意义
         throw e;
       }
-      return json.data !== undefined ? json.data : json;
+      return options.raw ? json : (json.data !== undefined ? json.data : json);
     } catch (err) {
       lastErr = err;
       const retryable = err.code === 'PARSE' ||
@@ -251,12 +251,16 @@ async function updateDraft(draft) {
   return data;
 }
 
-async function publishDraft(draftId, columnIds) {
+async function publishDraft(draftId, columnIds, wordCount) {
+  const wc = Number(wordCount) || 0;
   const data = await call('/content_api/v1/article/publish', {
     draft_id: String(draftId),
     sync_to_org: false,
     column_ids: columnIds || [],
-    theme_ids: []
+    theme_ids: [],
+    // 缺这两个字段时掘金会建出一篇空壳文章（实测：category 0、content 空、页面 404）
+    origin_word_count: wc,
+    encrypted_word_count: wc
   });
   return {
     articleId: String((data && (data.article_id || data.id)) || '')
@@ -282,9 +286,10 @@ async function updateArticle(draft) {
 }
 
 async function articleDetail(articleId) {
+  // forbid_count 必须显式为 true，否则接口回 err_no=2 参数错误
   const data = await call('/content_api/v1/article/detail', {
     article_id: String(articleId),
-    forbid_count: false
+    forbid_count: true
   });
   return (data && data.article_info) || data || null;
 }
@@ -293,12 +298,14 @@ async function listArticles(uid, sortType) {
   const out = [];
   let cursor = '0';
   for (let page = 0; page < 20; page++) {
-    const data = await call('/content_api/v1/article/query_list', {
+    const json = await call('/content_api/v1/article/query_list', {
       user_id: String(uid),
       cursor: String(cursor),
       sort_type: sortType === undefined ? 2 : sortType
-    });
-    const list = (data && (data.data || data.article_list)) || [];
+    }, { raw: true });
+    // 这里 data 通常是裸数组，游标在响应根上
+    const list = Array.isArray(json.data) ? json.data
+      : ((json.data && (json.data.data || json.data.article_list)) || []);
     if (!list.length) break;
     for (const item of list) {
       const info = item.article_info || item;
@@ -309,12 +316,15 @@ async function listArticles(uid, sortType) {
         ctime: Number(info.ctime || 0),
         mtime: Number(info.mtime || info.ctime || 0),
         draftId: String(info.draft_id || ''),
-        category: info.category_name || ''
+        category: info.category_name || '',
+        status: info.status,
+        auditStatus: info.audit_status
       });
     }
-    if (!data || !data.cursor || data.has_more === false) break;
-    cursor = data.cursor;
-    if (String(cursor) === '0') break;
+    const next = json.cursor !== undefined ? json.cursor : (json.data && json.data.cursor);
+    const hasMore = json.has_more !== undefined ? json.has_more : (json.data && json.data.has_more);
+    if (hasMore === false || next === undefined || String(next) === '0' || String(next) === String(cursor)) break;
+    cursor = next;
   }
   return out;
 }
