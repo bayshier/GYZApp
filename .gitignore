@@ -6,3 +6,5 @@ tools/blog-sync/.cache/
 .env
 .env.*
 *.local
+# 本地 agent 工具状态
+.mimosa/
