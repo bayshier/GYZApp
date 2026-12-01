@@ -55,10 +55,23 @@ function info(s) { return color('·', C.dim) + ' ' + s; }
 
 function parseArgs(argv) {
   const out = { _: [], flags: {} };
-  for (const a of argv) {
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
     if (a.startsWith('--')) {
-      const [k, v] = a.slice(2).split('=');
-      out.flags[k] = v === undefined ? true : v;
+      const eq = a.indexOf('=');
+      if (eq > 2) {
+        out.flags[a.slice(2, eq)] = a.slice(eq + 1);
+        continue;
+      }
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      // 支持 --only <slug> 这种空格写法；后面跟的是另一个开关就不吃
+      if (next !== undefined && !next.startsWith('--')) {
+        out.flags[key] = next;
+        i++;
+      } else {
+        out.flags[key] = true;
+      }
     } else {
       out._.push(a);
     }
@@ -120,7 +133,7 @@ function loadAll() {
 }
 
 function matchSlug(post, needle) {
-  if (!needle) return false;
+  if (!needle || typeof needle !== 'string') return false;
   const n = needle.replace(/^blog-/, '').replace(/\.html$/, '');
   return post.slug === n || post.file === needle || post.slug.indexOf(n) === 0;
 }
@@ -173,7 +186,9 @@ async function resolveTagIds(names) {
     let found = null;
     try {
       const list = await jj.searchTags(name);
-      found = list.find((t) => t.name === name) || list[0];
+      found = list.find((t) => t.name === name) ||
+        list.find((t) => t.name.toLowerCase() === name.toLowerCase()) ||
+        null;
     } catch (err) {
       found = null;
     }
@@ -442,6 +457,17 @@ async function cmdPush(args) {
         } else {
           console.log(ok(post.slug + '：已更新已发布文章 ' + rec.article_id));
         }
+      } else if (rec.draft_id) {
+        // 草稿已存在但未发布：原地更新，避免每次 push 都多出一篇草稿
+        await jj.updateDraft({
+          draftId: rec.draft_id,
+          categoryId, tagIds,
+          title: payload.title,
+          brief: payload.brief,
+          markdown: payload.markdown
+        });
+        console.log(ok(post.slug) + ' 已更新草稿 ' +
+          color('https://juejin.cn/editor/drafts/' + rec.draft_id, C.blue));
       } else {
         const made = await jj.createDraft({
           categoryId, tagIds,

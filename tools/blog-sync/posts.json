@@ -1,7 +1,233 @@
 {
   "version": 1,
   "site": "https://bayshier.github.io/GYZApp/",
-  "uid": "",
-  "updatedAt": "",
-  "posts": {}
+  "uid": "4248168660742472",
+  "updatedAt": "2026-12-01T06:03:55.603Z",
+  "posts": {
+    "kotlin-mcp": {
+      "source": "html",
+      "file": "blog-kotlin-mcp.html",
+      "article_id": "",
+      "draft_id": "7714005459976355876",
+      "local_synced_hash": "6996761b27a385be",
+      "last_sync": "2026-12-01T06:03:43.175Z",
+      "title": "我给 AI 写了两个 Kotlin MCP 服务器——看懂 A股 + 操控安卓",
+      "brief": "用 Kotlin + 官方 MCP SDK 写了两个 MCP 服务器：看懂 A股的 kline-mcp 与操控安卓的 android-mcp。架构决策与那些搜索引擎搜不到的坑。",
+      "tags": [
+        "Android",
+        "Kotlin"
+      ],
+      "category": "Android"
+    },
+    "agent-codeintel": {
+      "source": "html",
+      "file": "blog-agent-codeintel.html",
+      "article_id": "",
+      "draft_id": "7714118505071296512",
+      "local_synced_hash": "62aceaa1bc655955",
+      "last_sync": "2026-12-01T06:03:20.616Z",
+      "title": "Agent 的代码理解基建（一）：别让 AI 花你的 token 重新发现你的代码库",
+      "brief": "Agent 的代码理解基建系列：从满仓库 grep 到问索引。Repowise 实测 + Harness 五组件 + 我的三个月工具链演进。",
+      "tags": [
+        "人工智能",
+        "后端"
+      ],
+      "category": "人工智能"
+    },
+    "agent-harness": {
+      "source": "html",
+      "file": "blog-agent-harness.html",
+      "article_id": "",
+      "draft_id": "7714044061528588303",
+      "local_synced_hash": "ad5089ab6bf07325",
+      "last_sync": "2026-12-01T06:03:23.103Z",
+      "title": "Agent 的代码理解基建（二）：Harness 五组件与一场沙箱葬礼",
+      "brief": "Agent 的代码理解基建（二）：Agent Harness 五组件参考实现——OODA 循环与预算护栏、fail-closed 沙箱接缝、任务 DAG。附 macOS 26 sandbox-e…",
+      "tags": [
+        "人工智能",
+        "后端"
+      ],
+      "category": "人工智能"
+    },
+    "agent-skill-evolution": {
+      "source": "html",
+      "file": "blog-agent-skill-evolution.html",
+      "article_id": "",
+      "draft_id": "7713920207136178191",
+      "local_synced_hash": "689dba4554723480",
+      "last_sync": "2026-12-01T06:03:25.585Z",
+      "title": "Agent 的代码理解基建（三）：技能自进化，git 是那块缺失的拼图",
+      "brief": "Agent 的代码理解基建（三）：技能自进化——观察、本能、eval 门控与 git 版本化。为什么 24 万★项目都缺 git 这块拼图，以及 Karpathy 的警告：过度过滤会杀死自我改进。",
+      "tags": [
+        "人工智能",
+        "后端"
+      ],
+      "category": "人工智能"
+    },
+    "destroy-web": {
+      "source": "html",
+      "file": "blog-destroy-web.html",
+      "article_id": "",
+      "draft_id": "7713920207136194575",
+      "local_synced_hash": "dbb33b1bd787516b",
+      "last_sync": "2026-12-01T06:03:28.084Z",
+      "title": "粉碎任意网页：把整个互联网变成射击关卡",
+      "brief": "粉碎任意网页开发实录：扒闭源原作、净室复刻 Destroy Any Website。可破坏像素地形（掩码+画布双层）、DOM→像素排版、国内代理链全军覆没的实测、出生龛、360°瞄准、五件武器与…",
+      "tags": [
+        "前端",
+        "JavaScript"
+      ],
+      "category": "前端"
+    },
+    "floorplan-web": {
+      "source": "html",
+      "file": "blog-floorplan-web.html",
+      "article_id": "",
+      "draft_id": "7714118625019346978",
+      "local_synced_hash": "d6781609aa2111a0",
+      "last_sync": "2026-12-01T06:03:30.596Z",
+      "title": "当我给装修设计工具换上 AI 素材，它变成了娃娃屋",
+      "brief": "户型装修设计工具进化记：用内网 qwen-image-2.0-pro 生成 26 张可爱风素材（主视觉/20 张透明家具俯视图标/5 种无缝地板纹理），把装修工具变成娃娃屋小游戏。",
+      "tags": [
+        "前端",
+        "Three.js"
+      ],
+      "category": "前端"
+    },
+    "harness-engineering": {
+      "source": "html",
+      "file": "blog-harness-engineering.html",
+      "article_id": "",
+      "draft_id": "7714044061528604687",
+      "local_synced_hash": "d77b4a2180c11679",
+      "last_sync": "2026-12-01T06:03:33.080Z",
+      "title": "Harness Engineering：企业级多Agent协同项目实战——Multi-Agent + Sandbox + 自我进化的 Skill",
+      "brief": "Harness Engineering 企业级多Agent协同项目实战：Multi-Agent + Sandbox + 自我进化的 Skill。Kotlin 参考实现：OODA 循环、沙箱接缝、…",
+      "tags": [
+        "人工智能",
+        "后端"
+      ],
+      "category": "人工智能"
+    },
+    "jenkins-harmony": {
+      "source": "html",
+      "file": "blog-jenkins-harmony.html",
+      "article_id": "",
+      "draft_id": "7714044061528621071",
+      "local_synced_hash": "75c5e33928a77753",
+      "last_sync": "2026-12-01T06:03:35.618Z",
+      "title": "一条流水线，两个系统：股宇宙双端自动化打包实录（Android + HarmonyOS）",
+      "brief": "股宇宙双端自动化打包实录：一条 Jenkins 流水线完成 Android 签名打包→蒲公英上传→鸿蒙签名打包→AppGallery Connect 发布→GitHub Pages 下载页更新。…",
+      "tags": [
+        "Jenkins",
+        "CI/CD"
+      ],
+      "category": "后端"
+    },
+    "jenkins-notify": {
+      "source": "html",
+      "file": "blog-jenkins-notify.html",
+      "article_id": "",
+      "draft_id": "7714044061528637455",
+      "local_synced_hash": "d89582d1924246b6",
+      "last_sync": "2026-12-01T06:03:38.092Z",
+      "title": "Jenkins 打包通知体系搭建实录：从 GitLab 推送 到 企业微信群消息，全程无人工",
+      "brief": "Android 打包与消息通知体系搭建实录：GitLab Webhook → Jenkins 自动打包 → 蒲公英上传 → 企业微信群通知。强制检出推送提交、merge 跳过、同分支去重三件套，…",
+      "tags": [
+        "Jenkins",
+        "CI/CD"
+      ],
+      "category": "后端"
+    },
+    "kline-vision": {
+      "source": "html",
+      "file": "blog-kline-vision.html",
+      "article_id": "",
+      "draft_id": "7714044061528653839",
+      "local_synced_hash": "52367d23de8007da",
+      "last_sync": "2026-12-01T06:03:40.611Z",
+      "title": "宇树腰斩这4天，我让 AI 读了读它的K线——它回了四个字：瀑布线",
+      "brief": "宇树上市4天腰斩，我让 AI 读了读它的K线——它回了四个字：瀑布线。kline-vision：渲染K线图喂给视觉大模型，3/3 盲测全对，附标签由构造保证的评测集。",
+      "tags": [
+        "人工智能",
+        "LLM"
+      ],
+      "category": "人工智能"
+    },
+    "nikki-match3": {
+      "source": "html",
+      "file": "blog-nikki-match3.html",
+      "article_id": "",
+      "draft_id": "7714118505071329280",
+      "local_synced_hash": "1f0f8d3ae682532b",
+      "last_sync": "2026-12-01T06:03:45.615Z",
+      "title": "从消消乐到游戏合集：Nikki 猫宇宙开发实录",
+      "brief": "Nikki 游戏合集：从一只消消乐长成六个游戏加猫咪图鉴的猫宇宙。公共系统层 113 行代码实现统一钱包、日期哈希每日挑战、跨游戏图鉴解锁；消消乐 2.0 新增 L 形炸弹、马里奥跑入式补位与肯…",
+      "tags": [
+        "前端",
+        "JavaScript"
+      ],
+      "category": "前端"
+    },
+    "openstock": {
+      "source": "html",
+      "file": "blog-openstock.html",
+      "article_id": "",
+      "draft_id": "7713892691965296674",
+      "local_synced_hash": "3ee3c8f76aede246",
+      "last_sync": "2026-12-01T06:03:48.102Z",
+      "title": "行情、资讯、AI 摘要，一个开源平台全包了：OpenStock 汉化与自部署",
+      "brief": "行情要订阅费、资讯散落十个 App、AI 功能各管各的——OpenStock 把实时行情、TradingView K线、跨平台市场情绪和 Gemini 新闻摘要装进了一个开源项目。汉化与自部署实录。",
+      "tags": [
+        "前端",
+        "Next.js"
+      ],
+      "category": "前端"
+    },
+    "pelican-bicycle": {
+      "source": "html",
+      "file": "blog-pelican-bicycle.html",
+      "article_id": "",
+      "draft_id": "7714118625019363362",
+      "local_synced_hash": "d409b01af6235a17",
+      "last_sync": "2026-12-01T06:03:50.685Z",
+      "title": "鹈鹕骑自行车测试：9 个国产模型同台竞技",
+      "brief": "经典 AI 考题「鹈鹕骑自行车」，一支清一色国产阵容：智谱 GLM、通义千问、DeepSeek、通义万相。SVG 组先卷代码与结构（全员动态骑行），文生图组再卷画面与题意，附全部原始作品。",
+      "tags": [
+        "人工智能",
+        "LLM"
+      ],
+      "category": "人工智能"
+    },
+    "pelican-isle": {
+      "source": "html",
+      "file": "blog-pelican-isle.html",
+      "article_id": "",
+      "draft_id": "7713892691965329442",
+      "local_synced_hash": "7adcd997dc21caa2",
+      "last_sync": "2026-12-01T06:03:53.099Z",
+      "title": "鹈鹕环岛记:给那只骑车的鹈鹕,造一座真的岛",
+      "brief": "《鹈鹕环岛记》:把「鹈鹕骑自行车」这道 AI 考题,做成一个可以真的骑进去的 3D 世界。纯 Three.js 程序化生成——高度场地形、自定义海面 shader、昼夜循环、6000+ 实例化植…",
+      "tags": [
+        "前端",
+        "Three.js"
+      ],
+      "category": "前端"
+    },
+    "resinisland": {
+      "source": "html",
+      "file": "blog-resinisland.html",
+      "article_id": "",
+      "draft_id": "7713920207136210959",
+      "local_synced_hash": "273e51c4f0accd0c",
+      "last_sync": "2026-12-01T06:03:55.602Z",
+      "title": "AI 画了一张\"树脂岛屿\"，我用 Three.js 把它变成活的",
+      "brief": "AI 一张图生成了照片级的树脂块微缩岛屿，很美，但它是死的。用 Vite + React Three Fiber + GPU 高度场把它做成真的：果冻般的块体、随鼠标起浪的水面、程序化悬崖沙滩，…",
+      "tags": [
+        "前端",
+        "Three.js"
+      ],
+      "category": "前端"
+    }
+  }
 }

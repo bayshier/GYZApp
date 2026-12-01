@@ -186,12 +186,14 @@ async function listDrafts(pageNo) {
     page_size: 20,
     page_no: pageNo || 1
   });
-  return (data && data.data) || [];
+  // call() 已解掉外层 data，这里本身就是草稿数组
+  return Array.isArray(data) ? data : ((data && (data.data || data.drafts)) || []);
 }
 
 async function getDraft(draftId) {
   const data = await call('/content_api/v1/article_draft/detail', { draft_id: draftId });
-  return (data && data.data) || data || null;
+  // 返回 { draft_id, article_draft: {...}, category, tags, ... }
+  return (data && (data.article_draft || data)) || null;
 }
 
 async function createDraft(draft) {
@@ -312,12 +314,17 @@ async function searchTags(keyword) {
     page_no: 1,
     page_size: 10
   });
-  const list = (data && (data.data || data.tag_list)) || [];
-  return list.map((t) => ({
-    tagId: String(t.tag_id || ''),
-    name: t.tag_name || '',
-    posts: Number(t.post_article_count || 0)
-  })).filter((t) => t.tagId);
+  // call() 已解掉最外层 data：这里 data 本身就是数组
+  const list = Array.isArray(data) ? data : ((data && (data.data || data.tag_list)) || []);
+  // 返回结构是 [{ tag_id, tag: { tag_name, ... } }]，兼容扁平返回
+  return list.map((item) => {
+    const t = item.tag || item;
+    return {
+      tagId: String(t.tag_id || item.tag_id || ''),
+      name: t.tag_name || '',
+      posts: Number(t.post_article_count || item.post_article_count || 0)
+    };
+  }).filter((t) => t.tagId && t.name);
 }
 
 async function listCategories() {

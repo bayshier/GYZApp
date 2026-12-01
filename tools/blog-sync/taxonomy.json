@@ -4,24 +4,24 @@
     "后端": { "fallbackTags": ["后端", "Jenkins"] },
     "前端": { "fallbackTags": ["前端", "JavaScript"] },
     "Android": { "fallbackTags": ["Android", "Kotlin"] },
-    "人工智能": { "fallbackTags": ["人工智能", "大模型"] },
-    "开发工具": { "fallbackTags": ["开发工具", "程序员"] }
+    "人工智能": { "fallbackTags": ["人工智能", "程序员"] },
+    "开发工具": { "fallbackTags": ["程序员", "开源"] }
   },
   "posts": {
     "kotlin-mcp": { "category": "Android", "tags": ["Android", "Kotlin"] },
-    "kline-vision": { "category": "人工智能", "tags": ["人工智能", "量化交易"] },
+    "kline-vision": { "category": "人工智能", "tags": ["人工智能", "LLM"] },
     "openstock": { "category": "前端", "tags": ["前端", "Next.js"] },
-    "agent-codeintel": { "category": "人工智能", "tags": ["人工智能", "开发工具"] },
-    "agent-harness": { "category": "人工智能", "tags": ["人工智能", "开发工具"] },
-    "agent-skill-evolution": { "category": "人工智能", "tags": ["人工智能", "开发工具"] },
-    "harness-engineering": { "category": "人工智能", "tags": ["人工智能", "开发工具"] },
-    "jenkins-harmony": { "category": "后端", "tags": ["Jenkins", "持续集成"] },
-    "jenkins-notify": { "category": "后端", "tags": ["Jenkins", "持续集成"] },
+    "agent-codeintel": { "category": "人工智能", "tags": ["人工智能", "后端"] },
+    "agent-harness": { "category": "人工智能", "tags": ["人工智能", "后端"] },
+    "agent-skill-evolution": { "category": "人工智能", "tags": ["人工智能", "后端"] },
+    "harness-engineering": { "category": "人工智能", "tags": ["人工智能", "后端"] },
+    "jenkins-harmony": { "category": "后端", "tags": ["Jenkins", "CI/CD"] },
+    "jenkins-notify": { "category": "后端", "tags": ["Jenkins", "CI/CD"] },
     "destroy-web": { "category": "前端", "tags": ["前端", "JavaScript"] },
     "nikki-match3": { "category": "前端", "tags": ["前端", "JavaScript"] },
     "floorplan-web": { "category": "前端", "tags": ["前端", "Three.js"] },
     "pelican-isle": { "category": "前端", "tags": ["前端", "Three.js"] },
-    "pelican-bicycle": { "category": "人工智能", "tags": ["人工智能", "大模型"] },
+    "pelican-bicycle": { "category": "人工智能", "tags": ["人工智能", "LLM"] },
     "resinisland": { "category": "前端", "tags": ["前端", "Three.js"] }
   }
 }
