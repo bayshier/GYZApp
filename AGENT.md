@@ -43,6 +43,18 @@
 - 用户考后可在课程页「标记已通过」（localStorage `zk-080901-v1`），**代码内置状态与本地覆盖并存**。
 - 生成管线在 `/tmp/zk-collect/gen_zk.py`；.doc 旧真题多为扫描图，勿浪费时问提取。
 
+## 博客与掘金同步（tools/blog-sync）
+
+博客文章与掘金双向同步，工具是**零依赖 Node 脚本**，只在本地手动跑，不进入站点运行时（不违反「零构建零依赖」）。
+
+- 手写 `blog-*.html` 是源：`push` 只做 HTML→Markdown 单向转换推草稿，**永不回写 HTML**。改文章仍然改 HTML。
+- 从掘金拉回的文章：`posts/<slug>.md` 是源，`blog-<slug>.html` 由 `md2html.js` 生成，主页卡片自动插到 Works 顶部。
+- 凭证只放 `~/.config/juejin-sync/env`（`JUEJIN_SESSIONID=...`，chmod 600），**禁止**写进仓库、日志或 `posts.json`。
+- 新增文章后需要登记 `tools/blog-sync/taxonomy.json`（掘金分类 + 最多 2 个标签），否则默认按「人工智能」走。
+- 推送前必跑 `node tools/blog-sync/sync.js check`，敏感词（私有 IP、蒲公英真实短链、密钥赋值、内部标记）命中会拒绝推送；确认无误才加 `--force`。
+- 默认只建草稿，`publish <slug>` 或 `publish --all` 才是真正对外发布。
+- `status` 报「两边都改了」时不要自动覆盖，人工合并。
+
 ## 验证清单（改动后必做）
 
 - [ ] `node --check` 全部改动的 js

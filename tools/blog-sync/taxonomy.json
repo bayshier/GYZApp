@@ -1,0 +1,27 @@
+{
+  "_comment": "博客文章 → 掘金分类/标签 映射。掘金每篇最多 2 个标签（超出报错 4031），标签必须在掘金标签库里真实存在，脚本运行时会逐个校验，查不到就退回到该分类的默认标签。改完直接跑 node tools/blog-sync/sync.js check 验证。",
+  "categories": {
+    "后端": { "fallbackTags": ["后端", "Jenkins"] },
+    "前端": { "fallbackTags": ["前端", "JavaScript"] },
+    "Android": { "fallbackTags": ["Android", "Kotlin"] },
+    "人工智能": { "fallbackTags": ["人工智能", "大模型"] },
+    "开发工具": { "fallbackTags": ["开发工具", "程序员"] }
+  },
+  "posts": {
+    "kotlin-mcp": { "category": "Android", "tags": ["Android", "Kotlin"] },
+    "kline-vision": { "category": "人工智能", "tags": ["人工智能", "量化交易"] },
+    "openstock": { "category": "前端", "tags": ["前端", "Next.js"] },
+    "agent-codeintel": { "category": "人工智能", "tags": ["人工智能", "开发工具"] },
+    "agent-harness": { "category": "人工智能", "tags": ["人工智能", "开发工具"] },
+    "agent-skill-evolution": { "category": "人工智能", "tags": ["人工智能", "开发工具"] },
+    "harness-engineering": { "category": "人工智能", "tags": ["人工智能", "开发工具"] },
+    "jenkins-harmony": { "category": "后端", "tags": ["Jenkins", "持续集成"] },
+    "jenkins-notify": { "category": "后端", "tags": ["Jenkins", "持续集成"] },
+    "destroy-web": { "category": "前端", "tags": ["前端", "JavaScript"] },
+    "nikki-match3": { "category": "前端", "tags": ["前端", "JavaScript"] },
+    "floorplan-web": { "category": "前端", "tags": ["前端", "Three.js"] },
+    "pelican-isle": { "category": "前端", "tags": ["前端", "Three.js"] },
+    "pelican-bicycle": { "category": "人工智能", "tags": ["人工智能", "大模型"] },
+    "resinisland": { "category": "前端", "tags": ["前端", "Three.js"] }
+  }
+}

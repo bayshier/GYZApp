@@ -14,6 +14,7 @@
 | 🙏 资料来源公示 | [sources.html](https://bayshier.github.io/GYZApp/sources.html) | 数据来源与致谢公示页 + 免责声明（新来源必须同步此页） |
 | 🤖 AI 学堂 | [learningAI 仓库](https://github.com/bayshier/learningAI) · [在线访问](https://bayshier.github.io/learningAI/) | 团队 AI 课程 5 讲（大模型/Prompt/RAG/Agent/MCP/产品落地），课程体系参考 itshen/learn-ai（AGPL-3.0），独立仓库托管，知识库首页横幅直达 |
 | 📜 MCP 博客 | [blog-kotlin-mcp.html](https://bayshier.github.io/GYZApp/blog-kotlin-mcp.html) | 《我给 AI 写了两个 Kotlin MCP 服务器》——kline-mcp + android-mcp 架构与踩坑 |
+| ✍️ 技术博客（共 15 篇） | [easin.html#works](https://bayshier.github.io/GYZApp/easin.html) | MCP / Agent 基建 / Jenkins 双端打包 / AI 图像 / Three.js 小游戏等，入口统一在主页 Works 时间线；与掘金双向同步（见下方「博客与掘金同步」） |
 | 🤖 Harness 博客 | [blog-harness-engineering.html](https://bayshier.github.io/GYZApp/blog-harness-engineering.html) | 企业级多 Agent 协同实战：OODA、fail-closed 沙箱、自进化 Skill |
 | 📈 K线视觉博客 | [blog-kline-vision.html](https://bayshier.github.io/GYZApp/blog-kline-vision.html) | 多模态 AI 判读 K线形态：头肩顶/W底/旗形 3/3 盲测全对 |
 | 🎉 27 周年庆 | [cfzx2027.html](https://bayshier.github.io/GYZApp/cfzx2027.html) | 财富在线 27 周年专题：视频、历程、留影墙 |
@@ -47,6 +48,28 @@ APP 下载入口统一在[个人主页 Works](https://bayshier.github.io/GYZApp/
 - **缓存策略**：静态资源引用带 `?v=` 版本号，发布时递增强制刷新
 - **主题体系**：知识库系浅色（深蓝 #1a2b4a + 金 #d4a644 + 红涨绿跌）；个人主页深夜蓝编辑风 + 二进制数字雨
 
+## 博客与掘金同步
+
+博客文章与掘金（juejin.cn）双向同步，工具在 `tools/blog-sync/`，**零依赖 Node 脚本，不参与站点构建**，只在本地手动跑。
+
+```bash
+node tools/blog-sync/sync.js check          # 离线体检 15 篇：摘要长度/标签/图片/敏感词
+node tools/blog-sync/sync.js whoami         # 验证掘金登录态
+node tools/blog-sync/sync.js push --dry-run # 预演，不写任何东西
+node tools/blog-sync/sync.js push           # 建草稿（不发布），逐篇给草稿链接
+node tools/blog-sync/sync.js publish <slug> # 确认后发布；--all 一次全发
+node tools/blog-sync/sync.js pull           # 把掘金上的新文章拉回博客（生成页面 + 主页卡片）
+node tools/blog-sync/sync.js status         # 本地改没改 / 掘金什么状态 / 该做哪一步
+```
+
+规则：
+
+- **每篇只有一个源**。手写的 `blog-*.html` 永远是源，推掘金只做单向转换，从不回写 HTML；从掘金拉回的文章以 `posts/<slug>.md` 为源。
+- **凭证在仓库外**：`~/.config/juejin-sync/env` 里的 `JUEJIN_SESSIONID=...`（chmod 600）。`posts.json` 只存 article_id / 草稿 id / 内容指纹。
+- **推送前三道门**：敏感词扫描（私有 IP、下载短链、密钥赋值、内部标记）、图片外链化（相对路径转 GitHub Pages 绝对地址）、文末附博客原文链接。
+- **不自动覆盖**：两边都改过时 `status` 会标记冲突，需人工决定。
+- 掘金侧表达不了的东西（内联 SVG、视频、合并单元格）在掘金那份里降级为链接/普通表，博客页原样保留。
+
 ## 数据来源与免责声明
 
 > 线上公示页：[资料来源与致谢](https://bayshier.github.io/GYZApp/sources.html)（题目、知识点均来自网络公开数据，来源方可点击跳转）
@@ -70,6 +93,12 @@ GYZApp/
 │   └── exam-extra.js                           # 真题归档 + 370 张速记卡
 ├── image/    # 截图与配图
 ├── assets/   # 周年庆照片视频
+├── posts/    # 从掘金拉回的文章 markdown 源（手写博客页不在这里）
+├── tools/blog-sync/                            # 博客 ↔ 掘金 同步工具（本地跑，不入站点）
+│   ├── sync.js / html2md.js / md2html.js       # CLI / HTML→MD / MD→博客页
+│   ├── juejin.js                               # 掘金内容接口客户端
+│   ├── taxonomy.json                           # 每篇的分类与标签映射
+│   └── posts.json                              # 同步状态（id + 内容指纹，无凭证）
 └── 证券从业考试/   # 原始备考 PDF 材料（题目/知识点提取来源）
 ```
 

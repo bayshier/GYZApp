@@ -1,1 +1,8 @@
 .idea/
+.DS_Store
+
+# 博客同步工具：缓存与本地凭证，永不入库
+tools/blog-sync/.cache/
+.env
+.env.*
+*.local
