@@ -278,6 +278,8 @@
             renderReview(parts[1]);
         } else if (parts[0] === 'radar' && parts[1]) {
             renderRadar(parts[1]);
+        } else if (parts[0] === 'miji') {
+            renderMiji();
         } else if (parts[0] === 'focus') {
             renderFocusHome();
         } else if (parts[0] === 'focusrun' && parts[1]) {
@@ -316,6 +318,13 @@
     }
     window.addEventListener('hashchange', route);
 
+    /* 兜底：数据缺失或路由无效时的空态页 */
+    function renderNotFound() {
+        view.innerHTML = '<div class="q-empty-box"><div class="icon">🤔</div>'
+            + '<h3>找不到该内容</h3><p>可能数据未加载或链接已失效</p>'
+            + '<a class="btn" href="#/">返回首页</a></div>';
+    }
+
     /* ============================================================
        首页
        ============================================================ */
@@ -344,6 +353,15 @@
             +   '<div class="ps"><b class="count" data-n="' + nPapers + '">0</b><i>套真题卷</i></div>'
             +   '<div class="ps"><b class="count" data-n="90">0</b><i>万字知识点</i></div>'
             + '</div></section>';
+
+        /* 📕 金融基础过关秘籍（针对 2027.03 重考） */
+        if (window.MIJI_BASICS) {
+            html += '<a class="q-miji-hero" href="#/miji">'
+                + '<span class="qmh-ico">📕</span>'
+                + '<span class="qmh-txt"><b>金融基础 · 过关秘籍</b>'
+                + '<i>八章骨架 · 数字必背 · 12 组易混对比 · 12 个公式 · 七天冲刺计划</i></span>'
+                + '<span class="qmh-go">打开 →</span></a>';
+        }
 
         /* 🔥 考前重点押题（置顶紧急入口：临近考试优先展示） */
         var focus = focusSets();
@@ -1056,6 +1074,120 @@
     function focusOfSubject(sub) {
         return focusSets().filter(function (s) { return s.subject === sub; })
             .sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+    }
+
+    /* ============================================================
+       金融基础 · 过关秘籍（内容见 js/miji-basics.js）
+       ============================================================ */
+    function renderMiji() {
+        var M = window.MIJI_BASICS;
+        if (!M) { renderNotFound(); return; }
+
+        function md(text) {   // 极简 markdown：**粗体**
+            return esc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+        }
+        function sec(id, title, inner) {
+            return '<section class="mj-sec" id="mj-' + id + '">'
+                + '<h2 class="mj-h2">' + title + '</h2>' + inner + '</section>';
+        }
+
+        var toc = [
+            ['diag', '① 诊断与策略'], ['weight', '② 分值权重'], ['chap', '③ 八章骨架'],
+            ['num', '④ 数字必背'], ['cmp', '⑤ 易混对比'], ['fml', '⑥ 必考公式'],
+            ['plan', '⑦ 冲刺计划'], ['drill', '⑧ 刷题动线']
+        ];
+
+        var html = '<div class="q-topbar q-sticky-bar">'
+            + '<a class="btn ghost" href="#/">← 退出</a>'
+            + '<span class="q-meta">📕 ' + esc(M.meta.title) + '</span>'
+            + '<span class="q-progress-text">' + esc(M.meta.subtitle) + '</span></div>';
+
+        html += '<div class="mj-hero"><div class="mj-hero-t">📕 ' + esc(M.meta.title) + '</div>'
+            + '<div class="mj-hero-s">' + esc(M.meta.subtitle) + '</div>'
+            + '<div class="mj-hero-b">' + esc(M.meta.baseline) + '</div></div>';
+
+        html += '<nav class="mj-toc">' + toc.map(function (t) {
+            return '<a href="#mj-' + t[0] + '">' + t[1] + '</a>';
+        }).join('') + '</nav>';
+
+        /* ① 诊断 */
+        html += sec('diag', '① 诊断与备考策略',
+            '<ul class="mj-list">' + M.diagnosis.map(function (t) {
+                return '<li>' + md(t) + '</li>';
+            }).join('') + '</ul>');
+
+        /* ② 权重 */
+        html += sec('weight', '② 分值权重（按本库 2316 道金融题统计）',
+            '<table class="mj-table"><thead><tr><th>章节</th><th>题频</th><th>占比</th><th>怎么打</th></tr></thead><tbody>'
+            + M.weights.map(function (w) {
+                return '<tr><td>' + esc(w.ch) + '</td><td class="mj-num">' + w.hits + '</td>'
+                    + '<td class="mj-num">' + w.pct + '%</td><td>' + esc(w.advice) + '</td></tr>';
+            }).join('') + '</tbody></table>');
+
+        /* ③ 八章骨架 */
+        html += sec('chap', '③ 八章骨架 + 高频陷阱',
+            M.chapters.map(function (c) {
+                return '<div class="mj-chap"><div class="mj-chap-h">第 ' + c.no + ' 章 · ' + esc(c.title) + '</div>'
+                    + '<ul class="mj-list">' + c.core.map(function (x) { return '<li>' + md(x) + '</li>'; }).join('') + '</ul>'
+                    + (c.traps && c.traps.length
+                        ? '<div class="mj-trap"><b>⚠ 高频陷阱</b><ul>' + c.traps.map(function (x) {
+                            return '<li>' + md(x) + '</li>';
+                        }).join('') + '</ul></div>'
+                        : '')
+                    + '</div>';
+            }).join(''));
+
+        /* ④ 数字必背 */
+        html += sec('num', '④ 数字必背（考前最后一遍就背这个）',
+            M.numbers.map(function (g) {
+                return '<div class="mj-numgroup"><div class="mj-numgroup-h">🔢 ' + esc(g.group) + '</div>'
+                    + '<ul class="mj-list mj-numlist">' + g.items.map(function (t) {
+                        return '<li>' + md(t) + '</li>';
+                    }).join('') + '</ul></div>';
+            }).join(''));
+
+        /* ⑤ 易混对比 */
+        html += sec('cmp', '⑤ 易混对比（选择题主战场）',
+            M.compare.map(function (c) {
+                return '<div class="mj-cmp"><div class="mj-cmp-h">⚖️ ' + esc(c.head.join(' vs ')) + '</div>'
+                    + '<table class="mj-table"><thead><tr>'
+                    + c.head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('')
+                    + '</tr></thead><tbody>'
+                    + c.rows.map(function (r) {
+                        return '<tr>' + r.map(function (cell, i) {
+                            return '<td' + (i === 0 ? ' class="mj-k"' : '') + '>' + md(cell) + '</td>';
+                        }).join('') + '</tr>';
+                    }).join('')
+                    + '</tbody></table></div>';
+            }).join(''));
+
+        /* ⑥ 公式 */
+        html += sec('fml', '⑥ 必考公式（动手算一遍）',
+            '<div class="mj-fmls">' + M.formulas.map(function (f) {
+                return '<div class="mj-fml"><div class="mj-fml-n">' + esc(f.name) + '</div>'
+                    + '<div class="mj-fml-e">' + esc(f.expr) + '</div>'
+                    + '<div class="mj-fml-t">' + esc(f.note) + '</div></div>';
+            }).join('') + '</div>');
+
+        /* ⑦ 计划 */
+        html += sec('plan', '⑦ 七天冲刺计划',
+            '<table class="mj-table"><thead><tr><th>时间</th><th>任务</th></tr></thead><tbody>'
+            + M.plan.map(function (p) {
+                return '<tr><td class="mj-k">' + esc(p.d) + '</td><td>' + esc(p.task) + '</td></tr>';
+            }).join('') + '</tbody></table>');
+
+        /* ⑧ 动线 */
+        html += sec('drill', '⑧ 刷题动线（点开就练）',
+            '<div class="mj-drills">' + M.drills.map(function (d) {
+                return '<a class="mj-drill" href="' + d.hash + '"><b>' + esc(d.label) + '</b>'
+                    + '<i>' + esc(d.note) + '</i><span>进入 →</span></a>';
+            }).join('') + '</div>');
+
+        html += '<div class="mj-foot">📌 数字与规则已与本站 8 章讲义（2068 节）交叉核验；正式考试以官方教材与协会最新口径为准。'
+            + '发现内容有误可用每题下方的「题目有错」反馈。</div>';
+
+        view.innerHTML = html;
+        window.scrollTo(0, 0);
     }
 
     function renderFocusHome() {
