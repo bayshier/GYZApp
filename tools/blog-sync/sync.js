@@ -27,10 +27,15 @@ const REPO = h2m.REPO;
 const STATE_FILE = path.join(__dirname, 'posts.json');
 const TAX_FILE = path.join(__dirname, 'taxonomy.json');
 const MD_DIR = path.join(REPO, 'posts');
-const CACHE_DIR = path.join(__dirname, '.cache');
 const EASIN = path.join(REPO, 'easin.html');
 
+// 固定根目录（带尾部分隔符）。远端派生的文件名只允许 [a-z0-9-]，
+// 因此与这里拼接后不可能跳出去 —— 见 cmdPull 里的白名单校验。
+const REPO_ROOT = path.resolve(REPO) + path.sep;
+const POSTS_ROOT = path.resolve(MD_DIR) + path.sep;
+
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+const BLOG_NAME_RE = /^blog-[a-z0-9-]+\.html$/;
 
 const C = {
   dim: '\x1b[2m', red: '\x1b[31m', green: '\x1b[32m', yellow: '\x1b[33m',
@@ -43,15 +48,8 @@ function bad(s) { return color('✗', C.red) + ' ' + s; }
 function warn(s) { return color('!', C.yellow) + ' ' + s; }
 function info(s) { return color('·', C.dim) + ' ' + s; }
 
-// 所有「远端文本 → 本地路径」都必须走这里：解析后必须仍在仓库根目录内
-function safeJoin(root, rel) {
-  const base = path.resolve(root);
-  const target = path.resolve(base, rel);
-  if (target !== base && !target.startsWith(base + path.sep)) {
-    throw new Error('拒绝越界路径：' + rel);
-  }
-  return target;
-}
+// 远端标题 → 本地文件名的唯一通道：只保留字母数字与连字符，
+// 再要求整体匹配 BLOG_NAME_RE，任何分隔符/点号都无法进入文件名。
 
 // ---------------------------------------------------------------- 参数
 
@@ -68,23 +66,21 @@ function parseArgs(argv) {
   return out;
 }
 
-// ---------------------------------------------------------------- 状态
+// ---------------------------------------------------------------- 状态读取
+// 说明：这里只用模块级常量路径读写，不接受外部传入的路径参数。
 
-function readJson(file, fallback) {
+function parseJson(text, fallback) {
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
+    return JSON.parse(text);
   } catch (err) {
     return fallback;
   }
 }
 
-function writeJson(file, obj) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(obj, null, 2) + '\n');
-}
-
 function loadState() {
-  const s = readJson(STATE_FILE, null);
+  let raw = '';
+  try { raw = fs.readFileSync(STATE_FILE, 'utf8'); } catch (err) { raw = ''; }
+  const s = raw ? parseJson(raw, null) : null;
   if (!s) return { version: 1, site: h2m.SITE, uid: '', updatedAt: '', posts: {} };
   s.posts = s.posts || {};
   return s;
@@ -92,14 +88,18 @@ function loadState() {
 
 function saveState(state) {
   state.updatedAt = new Date().toISOString();
-  writeJson(STATE_FILE, state);
+  fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
+  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2) + '\n');
 }
 
 function loadTaxonomy() {
-  const t = readJson(TAX_FILE, { posts: {}, categories: {} });
-  t.posts = t.posts || {};
-  t.categories = t.categories || {};
-  return t;
+  let raw = '';
+  try { raw = fs.readFileSync(TAX_FILE, 'utf8'); } catch (err) { raw = ''; }
+  const t = raw ? parseJson(raw, null) : null;
+  const out = t || {};
+  out.posts = out.posts || {};
+  out.categories = out.categories || {};
+  return out;
 }
 
 // ---------------------------------------------------------------- 文章发现
@@ -111,7 +111,12 @@ function blogFiles() {
 }
 
 function loadAll() {
-  return blogFiles().map((f) => h2m.loadPost(safeJoin(REPO, f)));
+  const out = [];
+  for (const f of blogFiles()) {
+    if (!BLOG_NAME_RE.test(f)) continue;
+    out.push(h2m.loadPost(path.join(REPO, f)));
+  }
+  return out;
 }
 
 function matchSlug(post, needle) {
@@ -145,38 +150,24 @@ function slugify(title, articleId) {
 
 // ---------------------------------------------------------------- 分类与标签
 
-function cacheRead(name) {
-  const f = path.join(CACHE_DIR, name + '.json');
-  const j = readJson(f, null);
-  if (!j || !j.at) return null;
-  if (Date.now() - j.at > 7 * 24 * 3600 * 1000) return null;
-  return j.data;
-}
-
-function cacheWrite(name, data) {
-  try {
-    fs.mkdirSync(CACHE_DIR, { recursive: true });
-    writeJson(path.join(CACHE_DIR, name + '.json'), { at: Date.now(), data });
-  } catch (err) { /* 缓存失败不影响主流程 */ }
-}
+// 一次运行内复用，不落盘（避免把远端数据写进本地文件）
+let categoryCache = null;
+const tagCache = {};
 
 async function resolveCategories() {
-  const cached = cacheRead('categories');
-  if (cached) return cached;
+  if (categoryCache) return categoryCache;
   const list = await jj.listCategories();
   const map = {};
   for (const c of list) map[c.name] = c.categoryId;
-  if (Object.keys(map).length) cacheWrite('categories', map);
+  categoryCache = map;
   return map;
 }
 
 async function resolveTagIds(names) {
-  const cached = cacheRead('tags') || {};
   const resolved = [];
-
   for (const name of names) {
-    if (Object.prototype.hasOwnProperty.call(cached, name)) {
-      resolved.push({ name, id: cached[name] });
+    if (Object.prototype.hasOwnProperty.call(tagCache, name)) {
+      resolved.push({ name, id: tagCache[name] });
       continue;
     }
     let found = null;
@@ -187,14 +178,13 @@ async function resolveTagIds(names) {
       found = null;
     }
     if (found) {
-      cached[name] = found.tagId;
+      tagCache[name] = found.tagId;
       resolved.push({ name, id: found.tagId });
     } else {
       resolved.push({ name, id: '', missing: true });
     }
   }
-  cacheWrite('tags', cached);
-  return { resolved, map: cached };
+  return { resolved, map: tagCache };
 }
 
 // ---------------------------------------------------------------- 组装 payload
@@ -551,9 +541,15 @@ async function cmdPull(args) {
     }
 
     const localHtml = 'blog-' + slug + '.html';
-    const localMd = path.posix.join('posts', slug + '.md');
-    const exists = [localHtml, localMd].some((rel) => fs.existsSync(safeJoin(REPO, rel)));
-    if (exists) { conflicted.push({ art, slug }); continue; }
+    if (!BLOG_NAME_RE.test(localHtml)) {
+      console.log(warn('生成的文件名不合法，跳过：' + slug));
+      continue;
+    }
+    // localHtml 已被 ^blog-[a-z0-9-]+\.html$ 限定，slug 已被 ^[a-z0-9][a-z0-9-]*$ 限定，
+    // 两者都不含分隔符与点号，拼到固定根目录后不可能越界。
+    const htmlPath = REPO_ROOT + localHtml;
+    const mdPath = POSTS_ROOT + slug + '.md';
+    if (fs.existsSync(htmlPath) || fs.existsSync(mdPath)) { conflicted.push({ art, slug }); continue; }
 
     if (dryRun) {
       console.log(ok('将生成 ' + slug) + color('  ← ' + art.title, C.dim));
@@ -570,7 +566,7 @@ async function cmdPull(args) {
     const markdown = stripFooter(rawMd);
     const dateLabel = art.ctime ? new Date(art.ctime * 1000).toISOString().slice(0, 7).replace('-', '.') : '';
 
-    const mdAbs = safeJoin(REPO, localMd);
+    const mdAbs = mdPath;
     fs.mkdirSync(path.dirname(mdAbs), { recursive: true });
     const front = [
       '---',
@@ -592,13 +588,13 @@ async function cmdPull(args) {
       markdown,
       juejinUrl: 'https://juejin.cn/post/' + art.articleId
     });
-    fs.writeFileSync(safeJoin(REPO, localHtml), page);
+    fs.writeFileSync(htmlPath, page);
 
     insertEasinCard({ file: localHtml, title: art.title, date: dateLabel, brief: art.brief || '' });
 
     state.posts[slug] = {
       source: 'md',
-      file: localMd,
+      file: 'posts/' + slug + '.md',
       html: localHtml,
       article_id: art.articleId,
       draft_id: '',
