@@ -41,6 +41,46 @@
 
         <p> derp（Designated Encrypted Relay for Packets）是 Tailscale 的中继服务器，全球几十个节点。它的两个原罪：国内没有节点；国际节点的 TLS 流量在跨境链路上会被定向干扰。你的延迟和稳定性，全看这段"绕地球"的路由脸色。</p>
 
+        <figure class="article-fig">
+        <svg viewBox="0 0 760 404" role="img" aria-label="中继搬家前后拓扑对比" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+            <!-- 之前面板 -->
+            <rect x="12" y="12" width="736" height="180" rx="12" fill="#111726" stroke="rgba(255,255,255,0.06)"/>
+            <text x="36" y="46" fill="#f6465d" font-size="13" font-weight="bold">之前 · 官方中继自动选路</text>
+            <rect x="36" y="64" width="150" height="54" rx="10" fill="#161e30" stroke="rgba(255,255,255,0.09)"/>
+            <text x="111" y="88" fill="#dbe4f0" font-size="13" text-anchor="middle">家里 MacBook</text>
+            <text x="111" y="106" fill="#8b97a8" font-size="10.5" text-anchor="middle">ea-mbp · CGNAT</text>
+            <rect x="305" y="64" width="150" height="54" rx="10" fill="#161e30" stroke="#f6465d"/>
+            <text x="380" y="88" fill="#dbe4f0" font-size="13" text-anchor="middle">DERP 洛杉矶</text>
+            <text x="380" y="106" fill="#8b97a8" font-size="10.5" text-anchor="middle">官方 · 「最近」的节点</text>
+            <rect x="574" y="64" width="150" height="54" rx="10" fill="#161e30" stroke="rgba(255,255,255,0.09)"/>
+            <text x="649" y="88" fill="#dbe4f0" font-size="13" text-anchor="middle">办公室 Mac</text>
+            <text x="649" y="106" fill="#8b97a8" font-size="10.5" text-anchor="middle">对称 NAT · 无 IPv6</text>
+            <line x1="186" y1="91" x2="305" y2="91" stroke="#f6465d" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <line x1="455" y1="91" x2="574" y2="91" stroke="#f6465d" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="245" y="82" fill="#f6465d" font-size="11.5" text-anchor="middle">≈380ms</text>
+            <text x="514" y="82" fill="#f6465d" font-size="11.5" text-anchor="middle">≈380ms</text>
+            <text x="380" y="160" fill="#f6465d" font-size="12" text-anchor="middle">往返 ≈380ms ｜ 香港备选 ≈700ms ｜ 日断数百次</text>
+            <!-- 之后面板 -->
+            <rect x="12" y="212" width="736" height="180" rx="12" fill="#111726" stroke="rgba(255,255,255,0.06)"/>
+            <text x="36" y="246" fill="#3ddc84" font-size="13" font-weight="bold">之后 · 自建中继（derpMap 指定 + 证书指纹钉扎）</text>
+            <rect x="36" y="264" width="150" height="54" rx="10" fill="#161e30" stroke="rgba(255,255,255,0.09)"/>
+            <text x="111" y="288" fill="#dbe4f0" font-size="13" text-anchor="middle">家里 MacBook</text>
+            <text x="111" y="306" fill="#8b97a8" font-size="10.5" text-anchor="middle">有 IPv6（意外发现）</text>
+            <rect x="305" y="264" width="150" height="54" rx="10" fill="#161e30" stroke="#3ddc84"/>
+            <text x="380" y="288" fill="#dbe4f0" font-size="13" text-anchor="middle">DERP 广州 · 自建</text>
+            <text x="380" y="306" fill="#3ddc84" font-size="10.5" text-anchor="middle">¥109/年 · 腾讯轻量</text>
+            <rect x="574" y="264" width="150" height="54" rx="10" fill="#161e30" stroke="rgba(255,255,255,0.09)"/>
+            <text x="649" y="288" fill="#dbe4f0" font-size="13" text-anchor="middle">办公室 Mac</text>
+            <text x="649" y="306" fill="#8b97a8" font-size="10.5" text-anchor="middle">relay-ts-proxy 零改动</text>
+            <line x1="186" y1="291" x2="305" y2="291" stroke="#3ddc84" stroke-width="1.5"/>
+            <line x1="455" y1="291" x2="574" y2="291" stroke="#3ddc84" stroke-width="1.5"/>
+            <text x="245" y="282" fill="#3ddc84" font-size="11.5" text-anchor="middle">≈13ms</text>
+            <text x="514" y="282" fill="#3ddc84" font-size="11.5" text-anchor="middle">≈7.7ms</text>
+            <text x="380" y="360" fill="#3ddc84" font-size="12" text-anchor="middle">全程 ≈20ms ｜ 稳定零断流</text>
+        </svg>
+        <figcaption>图 1 · 中继搬家前后：同样的家↔办，路径彻底不同（延迟为实测值）</figcaption>
+        </figure>
+
         <h2>先认输：三条路都死透了</h2>
 
         <p>在花钱之前，我把免费的选项全部实测了一遍——这一步不能省，否则你会永远怀疑"是不是当初再试试就好了"：</p>
@@ -60,6 +100,42 @@
         <p>规格上不纠结：DERP 中继只转发加密流量，文本场景下带宽占用是 KB 级的。1C1G 都够，我顺手买了 4C4G 活动价套餐（后来证明这富余的算力还有别的用处，见后文）。地域选广州——离我家和办公室都最近。</p>
 
         <p>部署 derper 的核心流程五步，浓缩版：</p>
+
+        <figure class="article-fig">
+        <svg viewBox="0 0 760 104" role="img" aria-label="五步部署流水线" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+            <!-- 步骤 1 -->
+            <rect x="30" y="26" width="132" height="52" rx="10" fill="#161e30" stroke="rgba(61,220,132,0.35)"/>
+            <circle cx="52" cy="52" r="11" fill="#3ddc84"/><text x="52" y="56" fill="#0a0e16" font-size="12" font-weight="bold" text-anchor="middle">1</text>
+            <text x="70" y="48" fill="#dbe4f0" font-size="12.5">编译 derper</text>
+            <text x="70" y="66" fill="#8b97a8" font-size="10.5">go install · 59s</text>
+            <!-- 步骤 2 -->
+            <rect x="174" y="26" width="132" height="52" rx="10" fill="#161e30" stroke="rgba(61,220,132,0.35)"/>
+            <circle cx="196" cy="52" r="11" fill="#3ddc84"/><text x="196" y="56" fill="#0a0e16" font-size="12" font-weight="bold" text-anchor="middle">2</text>
+            <text x="214" y="48" fill="#dbe4f0" font-size="12.5">自签证书</text>
+            <text x="214" y="66" fill="#8b97a8" font-size="10.5">指纹钉扎</text>
+            <!-- 步骤 3 -->
+            <rect x="318" y="26" width="132" height="52" rx="10" fill="#161e30" stroke="rgba(61,220,132,0.35)"/>
+            <circle cx="340" cy="52" r="11" fill="#3ddc84"/><text x="340" y="56" fill="#0a0e16" font-size="12" font-weight="bold" text-anchor="middle">3</text>
+            <text x="358" y="48" fill="#dbe4f0" font-size="12.5">systemd 常驻</text>
+            <text x="358" y="66" fill="#8b97a8" font-size="10.5">443 + STUN</text>
+            <!-- 步骤 4 -->
+            <rect x="462" y="26" width="132" height="52" rx="10" fill="#161e30" stroke="rgba(61,220,132,0.35)"/>
+            <circle cx="484" cy="52" r="11" fill="#3ddc84"/><text x="484" y="56" fill="#0a0e16" font-size="12" font-weight="bold" text-anchor="middle">4</text>
+            <text x="502" y="48" fill="#dbe4f0" font-size="12.5">derpMap</text>
+            <text x="502" y="66" fill="#8b97a8" font-size="10.5">写入 ACL</text>
+            <!-- 步骤 5 -->
+            <rect x="606" y="26" width="132" height="52" rx="10" fill="#161e30" stroke="rgba(61,220,132,0.35)"/>
+            <circle cx="628" cy="52" r="11" fill="#3ddc84"/><text x="628" y="56" fill="#0a0e16" font-size="12" font-weight="bold" text-anchor="middle">5</text>
+            <text x="646" y="48" fill="#dbe4f0" font-size="12.5">防火墙放行</text>
+            <text x="646" y="66" fill="#8b97a8" font-size="10.5">443 · UDP 3478</text>
+            <!-- 连接箭头 -->
+            <line x1="162" y1="52" x2="174" y2="52" stroke="#3ddc84" stroke-width="1.5"/>
+            <line x1="306" y1="52" x2="318" y2="52" stroke="#3ddc84" stroke-width="1.5"/>
+            <line x1="450" y1="52" x2="462" y2="52" stroke="#3ddc84" stroke-width="1.5"/>
+            <line x1="594" y1="52" x2="606" y2="52" stroke="#3ddc84" stroke-width="1.5"/>
+        </svg>
+        <figcaption>图 2 · 五步部署流水线：从裸机到可用 DERP，全程约 20 分钟</figcaption>
+        </figure>
 
         <h3>1. 编译 derper</h3>
 
@@ -137,6 +213,43 @@ go install tailscale.com/cmd/derper@main
             <li><strong>Tailscale Exit Node</strong>：加个参数广播出去，tailnet 里的设备随时可以把出口 IP 切到这台广州机器——有些对家宽 IP 风控严格的服务，体验立刻正常。</li>
             <li><strong>Uptime Kuma</strong>：把 DERP、API 中转、博客全部纳入监控，挂了主动通知而不是用到才发现。Docker 一行命令，顺手给这台机器配了国内镜像源拉镜像。</li>
         </ul>
+
+        <figure class="article-fig">
+        <svg viewBox="0 0 760 250" role="img" aria-label="一台 VPS 的四个角色" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">
+            <!-- 连接线（先画，被盒子压底） -->
+            <line x1="285" y1="112" x2="210" y2="70" stroke="rgba(61,220,132,0.45)" stroke-width="1.5"/>
+            <line x1="285" y1="138" x2="210" y2="186" stroke="rgba(61,220,132,0.45)" stroke-width="1.5"/>
+            <line x1="475" y1="112" x2="550" y2="70" stroke="rgba(61,220,132,0.45)" stroke-width="1.5"/>
+            <line x1="475" y1="138" x2="550" y2="186" stroke="rgba(61,220,132,0.45)" stroke-width="1.5"/>
+            <!-- 中心：VPS -->
+            <rect x="280" y="93" width="200" height="64" rx="12" fill="#161e30" stroke="#3ddc84" stroke-width="1.5"/>
+            <text x="380" y="119" fill="#dbe4f0" font-size="14" font-weight="bold" text-anchor="middle">广州轻量 VPS</text>
+            <text x="380" y="139" fill="#8b97a8" font-size="11" text-anchor="middle">4C4G · ¥109/年 · 常开</text>
+            <!-- 左上：DERP -->
+            <rect x="30" y="40" width="180" height="54" rx="10" fill="#161e30" stroke="rgba(255,255,255,0.09)"/>
+            <circle cx="196" cy="54" r="4" fill="#3ddc84"/>
+            <text x="120" y="63" fill="#dbe4f0" font-size="13" text-anchor="middle">DERP 中继</text>
+            <text x="120" y="81" fill="#8b97a8" font-size="10.5" text-anchor="middle">:443 · UDP 3478</text>
+            <!-- 左下：frp -->
+            <rect x="30" y="156" width="180" height="54" rx="10" fill="#161e30" stroke="rgba(255,255,255,0.09)"/>
+            <circle cx="196" cy="170" r="4" fill="#3ddc84"/>
+            <text x="120" y="179" fill="#dbe4f0" font-size="13" text-anchor="middle">frp 服务端</text>
+            <text x="120" y="197" fill="#8b97a8" font-size="10.5" text-anchor="middle">:7000 · 穿透回家</text>
+            <!-- 右上：Exit Node -->
+            <rect x="550" y="40" width="180" height="54" rx="10" fill="#161e30" stroke="rgba(255,255,255,0.09)"/>
+            <circle cx="716" cy="54" r="4" fill="#3ddc84"/>
+            <text x="640" y="63" fill="#dbe4f0" font-size="13" text-anchor="middle">Tailscale Exit Node</text>
+            <text x="640" y="81" fill="#8b97a8" font-size="10.5" text-anchor="middle">广州出口 · 按需启用</text>
+            <!-- 右下：Kuma -->
+            <rect x="550" y="156" width="180" height="54" rx="10" fill="#161e30" stroke="rgba(255,255,255,0.09)"/>
+            <circle cx="716" cy="170" r="4" fill="#3ddc84"/>
+            <text x="640" y="179" fill="#dbe4f0" font-size="13" text-anchor="middle">Uptime Kuma</text>
+            <text x="640" y="197" fill="#8b97a8" font-size="10.5" text-anchor="middle">:3001 · 监控面板</text>
+            <!-- 底注 -->
+            <text x="380" y="240" fill="#8b97a8" font-size="11" text-anchor="middle">绿点 = 全部在线（由 Kuma 自己盯着）</text>
+        </svg>
+        <figcaption>图 3 · 一台机器的四个角色：DERP 中继只是全职，剩下三个都是顺手兼职</figcaption>
+        </figure>
 
         <h2>诚实部门：这个方案的边界</h2>
 

@@ -258,3 +258,9 @@ figcaption {
     body { font-size: 15.5px; }
     pre { padding: 14px; font-size: 12.5px; }
 }
+
+/* 文章内联配图（SVG） */
+.article-fig { margin: 26px 0 20px; }
+.article-fig svg { display: block; width: 100%; height: auto; }
+.article-fig figcaption { margin-top: 10px; font-size: 12.5px; line-height: 1.6; color: var(--text-dim); text-align: center; }
+
