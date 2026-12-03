@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tailscale 中继从洛杉矶搬到广州自建：380ms→20ms 提速 19 倍全记录。derper 部署、证书指纹钉扎、ACL derpMap、CWP 误报处置，以及家里居然有 IPv6 的意外发现。">
+    <meta name="theme-color" content="#0a0e16">
+    <title>380ms → 20ms：自建国内 DERP，给 Tailscale 提速 19 倍 — Easin's Blog</title>
+    <link rel="shortcut icon" href="icon_logo.png" type="image/png">
+    <link rel="icon" href="icon_logo.png" type="image/png">
+    <link rel="stylesheet" href="css/blog.css">
+</head>
+
+<body>
+    <div class="article-wrap">
+
+        <a class="back-home" href="easin.html">← 返回主页</a>
+
+        <div class="article-meta">
+            <span class="tag hot">网络基建</span>
+            <span class="tag">Tailscale</span>
+            <span class="tag">VPS</span>
+            <span class="tag">自建 DERP</span>
+        </div>
+
+        <h1 class="article-title">380ms → 20ms：自建国内 DERP，给 Tailscale 提速 19 倍</h1>
+        <div class="article-date">
+            2026.12 · by <a href="https://github.com/bayshier" target="_blank" rel="noopener">Easin</a> · 篇幅约 9 分钟
+        </div>
+
+        <blockquote>
+            <p>中继节点从洛杉矶搬到广州，一次 ¥109/年的下单，19 倍提速就这么朴素。难的不是部署，是先确认其他三条路都死透了。</p>
+        </blockquote>
+
+        <h2>起点：一条天天断的链路</h2>
+
+        <p>我家里和办公室各有一台 Mac，用 Tailscale 组了个网。这条链路上跑着我最重要的服务之一：一台 LLM API 中转（办公室内网里的聚合中转，家里 MacBook 上的所有 AI 客户端都连它）。AI 编程助手的每一次长思考、每一段流式输出，都从这条隧道里过。</p>
+
+        <p>而这条隧道的默认姿势是：<strong>两端先尝试直连，失败，然后齐齐回落到官方 DERP 中继</strong>。Tailscale 会自动挑一个"最近"的中继节点——对我的宽带来说，最近的是洛杉矶。实测 <strong>380ms</strong> 起步；偶尔切到香港节点，700ms 起步，还时不时整段断流。每天几百次的连接中断，长思考请求十次断九次，SSH 卡成幻灯片。</p>
+
+        <p> derp（Designated Encrypted Relay for Packets）是 Tailscale 的中继服务器，全球几十个节点。它的两个原罪：国内没有节点；国际节点的 TLS 流量在跨境链路上会被定向干扰。你的延迟和稳定性，全看这段"绕地球"的路由脸色。</p>
+
+        <h2>先认输：三条路都死透了</h2>
+
+        <p>在花钱之前，我把免费的选项全部实测了一遍——这一步不能省，否则你会永远怀疑"是不是当初再试试就好了"：</p>
+
+        <table>
+            <tr><th>路线</th><th>结局</th><th>死因</th></tr>
+            <tr><td>官方节点优选</td><td>❌</td><td>没有国内节点，最近就是洛杉矶，没得挑</td></tr>
+            <tr><td>IPv6 直连</td><td>❌（后来发现只死了一半）</td><td>办公室网络不提供 IPv6，一端没有就直连不了</td></tr>
+            <tr><td>家宽端口转发</td><td>❌</td><td>光猫 WAN 口是运营商 CGNAT（10.x 大内网），公网端口永远进不来</td></tr>
+            <tr><td>家里自建中继</td><td>❌</td><td>同上，家没有公网入口，别人也够不到你</td></tr>
+        </table>
+
+        <p>四条路封死之后，答案就只剩一个了：<strong>买一台有公网 IP 的国内 VPS，自建 DERP</strong>。这台机器同时满足三个苛刻条件：国内（延迟低）、有公网 IP（两端都够得到）、常开（中继不能睡）。</p>
+
+        <h2>方案：¥109/年 的广州轻量</h2>
+
+        <p>规格上不纠结：DERP 中继只转发加密流量，文本场景下带宽占用是 KB 级的。1C1G 都够，我顺手买了 4C4G 活动价套餐（后来证明这富余的算力还有别的用处，见后文）。地域选广州——离我家和办公室都最近。</p>
+
+        <p>部署 derper 的核心流程五步，浓缩版：</p>
+
+        <h3>1. 编译 derper</h3>
+
+        <pre><code># Go 1.24+（Ubuntu apt 源里的太老，用官方 tar 包）
+go install tailscale.com/cmd/derper@main
+# 4 核机器 59 秒编译完，产物在 /root/go/bin/derper</code></pre>
+
+        <h3>2. 自签证书 + 指纹钉扎</h3>
+
+        <p>没有备案域名，Let's Encrypt 走不通。derper 支持自签证书，客户端侧的信任方式有两种：粗暴的 <code>InsecureForAds</code>（跳过校验）和优雅的<strong>证书指纹钉扎</strong>——derper 启动日志会打印自己的证书指纹，把它写进 derpMap 的 <code>CertName</code> 字段，客户端校验"证书指纹是否匹配"而不是"证书是否是 CA 签的"。中间人插不进来，也不需要域名。选后者。</p>
+
+        <pre><code>openssl req -x509 -newkey rsa:2048 -sha256 -days 3650 -nodes \
+  -keyout /etc/derper/certs/&lt;IP&gt;.key -out /etc/derper/certs/&lt;IP&gt;.crt \
+  -subj "/CN=&lt;IP&gt;" -addext "subjectAltName=IP:&lt;IP&gt;"</code></pre>
+
+        <h3>3. systemd 常驻（有一个必踩的坑）</h3>
+
+        <pre><code>ExecStart=/root/go/bin/derper -a=:443 -stun-port=3478 \
+  -hostname=&lt;IP&gt; -certmode=manual -certdir=/etc/derper/certs \
+  -http-port=-1   # ⚠️ 必带：derper 默认抢 :80 做 ACME，
+                  # 不禁用就跟你机器上任何占 80 的服务打架，然后 crash 循环</code></pre>
+
+        <h3>4. derpMap 写进 ACL</h3>
+
+        <p>Tailscale 管理后台的 Access controls（JSON 编辑器）里加一块，客户端就会自动认识这台自建节点：</p>
+
+        <pre><code>"derpMap": {
+  "Regions": {
+    "900": {
+      "RegionID": 900, "RegionCode": "gz", "RegionName": "Guangzhou-VPS",
+      "Nodes": [{
+        "Name": "gzvps", "RegionID": 900,
+        "HostName": "&lt;VPS公网IP&gt;",
+        "CertName": "sha256-raw:&lt;derper启动日志里打印的指纹&gt;",
+        "DERPPort": 443, "STUNPort": 3478,
+        "IPv4": "&lt;VPS公网IP&gt;"
+      }]
+    }
+  }
+}</code></pre>
+
+        <h3>5. 放行防火墙</h3>
+
+        <p>云控制台的防火墙放 TCP 443（DERP）+ UDP 3478（STUN）两条即可。</p>
+
+        <h2>效果：19 倍，以及一个意外发现</h2>
+
+        <table>
+            <tr><th>指标</th><th>之前</th><th>之后</th></tr>
+            <tr><td>办公端探测中继</td><td>lax 163ms（可用中最快）</td><td><strong>gz 7.7ms</strong>，Nearest DERP 易主</td></tr>
+            <tr><td>家 ↔ 办 ping（经中继）</td><td>DERP(lax) ~380ms / DERP(hkg) ~700ms 且频繁断</td><td><strong>DERP(gz) 稳态 20ms</strong>，无断流</td></tr>
+            <tr><td>AI 长思考断流</td><td>日均数百次重连</td><td>零（观察中）</td></tr>
+        </table>
+
+        <p>验证时还有个计划外的惊喜：<strong>家里居然有可用的公网 IPv6</strong>。从 VPS 直接 ping 家里那台 MacBook，走了 v6 直连，13ms——原来 CGNAT 只锁 IPv4，v6 是端到端可达的。当年"IPv6 直连"被判死，是因为办公室没有 v6；一端有、一端没有，还是得中继，但"家里没有公网入口"这个认知已经修正了。</p>
+
+        <h2>插曲一：办公室网络把 SSH 拦了</h2>
+
+        <p>部署当天遇到个有趣的对抗：第一根 SSH 连上去装完环境，之后再连就全部被拒。排查下来不是腾讯云的问题（别的 IP 连得进来），是<strong>办公室的上网行为管理设备</strong>对新出现的外连目标做了行为识别，把出站 TCP 全拦了——连我走代理的 SSH 都断（机场节点还顺手禁了 22 端口）。</p>
+
+        <p>解法很互联网：<strong>不用 SSH，改用云厂商自己的网页版"自动化助手"（TAT）</strong>——在控制台网页里执行命令、看输出，全程 HTTPS，行为识别设备无感。整个部署、后续运维（重启服务、看日志、装 Docker）全走这条路，SSH 彻底退休。应急通道思维的胜利。</p>
+
+        <h2>插曲二：腾讯云把我装的工具报成"恶意文件"</h2>
+
+        <p>部署完第二天，一条"严重"级短信：主机安全检测到恶意文件 <code>frps</code>。原因很简单——frp（内网穿透工具）是入侵者最常带的家伙什，云查杀宁可错杀，一律签名成严重风险。</p>
+
+        <p>这种告警要认真对待的唯一问题是：<strong>二进制有没有被人动过手脚</strong>（我下载时走了国内加速镜像）。验证方式粗暴而有效：在本机直连官方 GitHub 拉同一份 release，sha256 对比——tar 包和 frps 二进制逐位一致，镜像清白。然后去控制台把告警「加入白名单」。有个值得记住的细节：<strong>处理弹窗的默认选中项是"隔离+终止进程"</strong>，手一滑就把自己的服务杀了。</p>
+
+        <h2>加餐：一台 VPS 三份工</h2>
+
+        <p>DERP 只用掉这台 4C4G 机器不到一成的算力，顺手让它兼了三份职：</p>
+
+        <ul>
+            <li><strong>frp 服务端</strong>：家里两台机器都在 CGNAT 后面，外面永远进不去。frp 穿透之后，从任何地方 SSH 回家、远程桌面 Windows，全通。</li>
+            <li><strong>Tailscale Exit Node</strong>：加个参数广播出去，tailnet 里的设备随时可以把出口 IP 切到这台广州机器——有些对家宽 IP 风控严格的服务，体验立刻正常。</li>
+            <li><strong>Uptime Kuma</strong>：把 DERP、API 中转、博客全部纳入监控，挂了主动通知而不是用到才发现。Docker 一行命令，顺手给这台机器配了国内镜像源拉镜像。</li>
+        </ul>
+
+        <h2>诚实部门：这个方案的边界</h2>
+
+        <ul>
+            <li><strong>国内 VPS 需要实名，¥109/年是首年活动价</strong>，续费是否同价要盯住（选"续费同价"活动可以锁死）。</li>
+            <li><strong>DERP 只加速"走中继"的流量</strong>。两端能直连的（比如都有 IPv6），本来就不经过 DERP——自建的意义在于兜底那些永远直连不了的网络组合。</li>
+            <li><strong>自建 DERP 是官方 derpMap 的自定义扩展</strong>，配置写错会让客户端拒绝使用，改证书必须同步更新指纹。好在挂了会自动回落官方节点——最坏情况就是回到 380ms，不会更糟。</li>
+            <li><strong>frp 类工具会被云安全产品盯上</strong>，准备好哈希验证和加白的心理预期。</li>
+        </ul>
+
+        <h2>为什么值得写下来</h2>
+
+        <p>这件事的技术含量不高——五步部署，一条命令的编译。真正花时间的是前面的排除法：把四条"也许能行"的路逐一实测、留档、判死，剩下的那条路才走得理直气壮。<strong>工程上最贵的不是方案，是方案之前的确认成本。</strong></p>
+
+        <p>以及，¥109 买回 19 倍延迟改善和每天几百次的断流消失——这是我今年单位价格买到的最大体验提升。</p>
+
+        <p>（相关：<a href="blog-jenkins-notify.html">Jenkins 打包通知体系搭建实录</a> · <a href="blog-jenkins-harmony.html">CI/CD × HarmonyOS</a>）</p>
+
+        <div class="article-end">
+            <span>Easin's Code Lab</span>
+            <span><a href="easin.html">← 返回主页</a> · <a href="blog-jenkins-notify.html">相关旧文：Jenkins 通知体系</a> · <a href="https://github.com/bayshier" target="_blank" rel="noopener">GitHub ↗</a></span>
+        </div>
+
+    </div>
+</body>
+
+</html>
