@@ -29,7 +29,7 @@
        题库中答案为多字母（如 "ABD"）的是多选题：
        练习模式点击选项=勾选/取消，提交后判分；考试模式勾选即记录 */
     function isMulti(q) { return q.answer.length > 1; }
-    function normPick(arr) { return arr.slice().sort().join(''); }
+    function normPick(arr) { return arr.slice().sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; }).join(''); }
 
     /* ---------- 题目纠错（每道题页面的醒目反馈入口，邮件直达） ---------- */
     function feedbackMail() { return window.QUIZ_FEEDBACK_MAIL || 'lanchenyixin@cncfzx.com'; }
@@ -513,7 +513,7 @@
     function emptyBox(icon, title, desc, subject) {
         return '<div class="q-empty-box"><div class="icon">' + icon + '</div>'
             + '<h3>' + title + '</h3><p>' + desc + '</p>'
-            + '<a class="btn" href="#/practice/' + subject + '/order">开始刷题</a></div>';
+            + '<a class="btn" href="#/practice/' + esc(subject) + '/order">开始刷题</a></div>';
     }
 
     /* ---------- 背题模式（直接显答案，不计入错题） ---------- */
@@ -1437,7 +1437,7 @@
             el.innerHTML = '<div class="qki-head">📖 相关知识点 · ' + esc(doc.title)
                 + (sec ? ' / ' + esc(sec[0]) : '') + '</div>'
                 + '<div class="qki-body">' + esc(text) + (body.length > 700 ? ' ……' : '') + '</div>'
-                + '<a class="qki-more" href="#/learn/' + q.subject + '/' + docId + '">查看全文 →</a>';
+                + '<a class="qki-more" href="#/learn/' + esc(q.subject) + '/' + esc(docId) + '">查看全文 →</a>';
         }, true);
     }
 

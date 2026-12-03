@@ -282,7 +282,7 @@
             var peeked = !pick && (peek || reveals[q.id]);
             var shown = !!pick || peeked;
             var letters = ['A', 'B', 'C', 'D'];
-            var html = '<div class="q-topbar"><a class="btn ghost" href="#/course/' + code + '">← 课程</a>'
+            var html = '<div class="q-topbar"><a class="btn ghost" href="#/course/' + esc(code) + '">← 课程</a>'
                 + '<span class="q-meta">' + esc(c.name) + ' · 真题练习</span>'
                 + '<span class="q-progress-text">' + (i + 1) + ' / ' + qs.length + '</span></div>'
                 + '<div class="q-progress"><i style="width:' + ((i + 1) / qs.length * 100) + '%"></i></div>'
@@ -385,7 +385,7 @@
             if (pos >= queue.length) { drawDone(); return; }
             var m = MEMO[queue[pos]];
             var knownTotal = knownCount();
-            var html = '<div class="q-topbar"><a class="btn ghost" href="#/course/' + code + '">← 课程</a>'
+            var html = '<div class="q-topbar"><a class="btn ghost" href="#/course/' + esc(code) + '">← 课程</a>'
                 + '<span class="q-meta">' + esc(c.name) + ' · 高频速记</span>'
                 + '<span class="q-progress-text">' + (pos + 1) + ' / ' + queue.length + ' · 已掌握 ' + knownTotal + '/' + cards.length + '</span></div>'
                 + '<div class="zk-memo-filters">'
@@ -422,7 +422,7 @@
 
         function drawDone() {
             var knownTotal = knownCount();
-            var html = '<div class="q-topbar"><a class="btn ghost" href="#/course/' + code + '">← 课程</a>'
+            var html = '<div class="q-topbar"><a class="btn ghost" href="#/course/' + esc(code) + '">← 课程</a>'
                 + '<span class="q-meta">' + esc(c.name) + ' · 速记完成</span></div>'
                 + '<article class="q-card" style="text-align:center">'
                 + '<div style="font-size:44px">🎉</div>'
