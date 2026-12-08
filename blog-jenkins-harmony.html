@@ -76,6 +76,11 @@ GitLab Webhook → Jenkins（Windows 打包机，有桌面环境）
 
         <p>一次提交，两个系统的包同时就绪，下载页自动更新。下面按环节展开。</p>
 
+        <figure>
+            <img src="image/jenkins-build-animation.gif" alt="Jenkins 打包机动画：构建任务滚动执行" class="wide" />
+            <figcaption>打包机视角：构建任务滚动执行（内网实拍 GIF）</figcaption>
+        </figure>
+
         <h2>三、Android 签名：密码不进脚本，也不进日志</h2>
 
         <p>签名是打包里最敏感的一环。密码写 Jenkins 凭据库当然可以，但我们的打包机<strong>有桌面环境</strong>，于是选了个更"物理隔离"的方案——<strong>tkinter 弹窗</strong>：</p>
@@ -205,6 +210,11 @@ GitLab Webhook → Jenkins（Windows 打包机，有桌面环境）
 
         <p>三个门户顶部有同款导航（包查询 · 项目信息文档 · CI 看板），高亮当前页、同标签页跳转。<strong>一致性不靠自觉，靠测试</strong>：一个校验脚本抓线上页面，断言每个门户页的导航恰有 3 个链接、指向三个门户地址、恰好高亮当前页；运行时冒烟脚本再确认导航链接没有混进别的链接集合。</p>
 
+        <figure>
+            <img src="image/jenkins-ci-dashboard.png" alt="CI 状态大屏实拍：三任务状态灯、今日构建统计、构建热力图" class="wide" />
+            <figcaption>CI 状态大屏实拍：三任务状态灯、今日统计、构建热力图——团队大屏常开，Jenkins 挂了它亮红</figcaption>
+        </figure>
+
         <h3>9.2 构建热力图：从"不明意义的方块"到 GitHub 风日历</h3>
 
         <p>第一版热力图是「3 个任务 × 24 个钟点」的方块——绝大多数格子是空的，没有图例没有数字，看不出在表示什么；而且只数每任务最近 20 次构建，忙日子（单日 17 次）数字严重偏少。重做成两张大家熟悉的图，宽屏并排、窄屏堆叠：</p>
@@ -301,6 +311,11 @@ Android 待处理：
         <p>第三季把这个原则推进到了流水线周围：<strong>连"查包、看状态、查资料"这些旁支需求也自助化了</strong>——门户与大屏回答"是什么"，看护任务回答"有没有坏"，进化还在继续。</p>
 
         <p>第四季则跨出了打包机本身：<strong>禅道速览把"别人系统里的数据"也接进了通知体系，Mac 代理把"别人的机器"变成了自己的算力</strong>。边界在扩大，铁律没变——代理不碰凭据，通知不许吵，验证必须真上战场。</p>
+
+        <figure>
+            <img src="image/jenkins-poster.png" alt="jenkins-packaging-docs 项目海报" class="wide" />
+            <figcaption>项目全景海报：双端出包 · 加固 · 日报 · 企微通知 · 三门户 · CI 看板</figcaption>
+        </figure>
 
         <div class="article-end">
             <span>Easin's Code Lab · <a href="easin.html" style="color:inherit;">作者：Easin</a></span>
