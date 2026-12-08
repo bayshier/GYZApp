@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="给自己的博客做 RAG：16 篇文章、142 个切块、fastembed 本地嵌入 + numpy 余弦检索，零索引文件、检索生成分离。实测三个精准命中与一个真实弱点，附完整踩坑清单。">
+    <meta name="theme-color" content="#0a0e16">
+    <title>我给自己的博客做了个 RAG — Easin's Blog</title>
+    <link rel="shortcut icon" href="icon_logo.png" type="image/png">
+    <link rel="stylesheet" href="css/blog.css">
+</head>
+
+<body>
+    <div class="article-wrap">
+
+        <a class="back-home" href="easin.html">← 返回主页</a>
+
+        <div class="article-meta">
+            <span class="tag hot">RAG</span>
+            <span class="tag">Embedding</span>
+            <span class="tag">检索</span>
+            <span class="tag">AI Agent</span>
+            <span class="tag">博客</span>
+        </div>
+
+        <h1 class="article-title">我给自己的博客做了个 RAG：16 篇文章、142 个切块、零索引文件</h1>
+        <div class="article-date">
+            2026.12 · by <a href="https://github.com/bayshier" target="_blank" rel="noopener">Easin</a>
+        </div>
+
+        <blockquote>
+            <p>面试 AI Agent 岗被问到 RAG，与其背概念，不如拿自己最熟的语言材料——<strong>我自己写的 16 篇博客</strong>——动手做一遍。结果发现：语料只有 142 个切块的情况下，<strong>向量库、索引持久化、复杂切分策略全都不需要</strong>，fastembed 本地嵌入 + numpy 暴力余弦就够了。这篇是完整的构建实录、三个精准命中的检索示例、一个真实暴露的弱点，以及踩坑清单。</p>
+        </blockquote>
+
+        <h2>一、起因：JD 里的缺口，拿自己开刀</h2>
+
+        <p>最近看 AI Agent 基础设施方向的岗位，JD 里清一色写着"搭建企业级 RAG 与向量检索体系"。RAG（Retrieval-Augmented Generation，检索增强生成）的道理不复杂：<strong>LLM 不知道你的私有知识，而且会一本正经地编</strong>——所以先从文档里检索出相关片段，塞进 Prompt，让模型开卷作答。</p>
+
+        <p>道理懂了，没做过。于是拿自己最熟的材料练手：<strong>这个博客本身</strong>。16 篇技术长文，天然的语义单元（h2 章节），我自己就是最好的评测员——每个问题该命中哪篇文章哪一节，我心知肚明。</p>
+
+        <h2>二、语料与切块：按 h2 章节切，而不是固定字数</h2>
+
+        <p>很多 RAG 教程第一步是"固定 500 字滑窗切块"。但对<strong>结构化写作</strong>的技术文章，这恰恰是错的——我自己写文章时，一个 h2 就是一个完整的论证单元，把它拦腰切成 500 字，检索到的就是半截论证。</p>
+
+        <p>所以切块策略：<strong>按 h2 章节自然边界切</strong>，每篇另加一个"文章概览"块（标题+日期+标签+摘要）。16 篇文章切下来：116 个 h2 章节 + 16 个概览 = <strong>142 个 chunk</strong>。</p>
+
+        <pre><code>16 篇文章
+  ├─ 概览块 × 16     （标题/标签/日期/摘要）
+  └─ h2 章节块 × 126 （章节名 + 章节全文，前缀带文章标题）
+合计 142 chunks · 512 维向量</code></pre>
+
+        <h2>三、Embedding：fastembed 本地推理，模型只有 90MB</h2>
+
+        <p>Embedding 选型走了点弯路。第一反应是调 API——中转站的 <code>/v1/models</code> 列表里没有 embedding 模型；直接调 <code>/v1/embeddings</code> 实测，网关明确返回 <code>model_not_found</code>（<strong>经验：模型列表只是列表，端点实不实支持要真调一次才知道</strong>）。换外网渠道，先 403（Cloudflare 指纹拦截），伪装 UA 后倒是给了句实话："暂不支持该接口（embeddings）：平台无法对其计费"。</p>
+
+        <p>API 全灭，转本地。选了 <strong>fastembed</strong>：依赖 ONNX Runtime 而不是 torch（省下 2GB），<code>pip install fastembed</code> 即用，模型 BAAI/bge-small-zh-v1.5（中文优化，ONNX 版约 90MB，512 维）从 hf-mirror 镜像下载。macOS arm64 CPU 上，142 个 chunk 现场嵌入<strong>几秒跑完</strong>。</p>
+
+        <pre><code>pip install fastembed numpy</code></pre>
+
+        <h2>四、检索：142 个 chunk，用不上向量库</h2>
+
+        <p>向量都归一化之后，余弦相似度就是一次点积。142×512 的矩阵，numpy 暴力算<strong>毫秒级</strong>——Milvus/FAISS/pgvector 是几十万 chunk 之后的事，现在上它们属于过度工程。</p>
+
+        <p>另一个设计决策：<strong>不落索引文件</strong>。每次运行现场提取正文、现场嵌入，全流程几秒。省掉了索引持久化、失效、增量更新三件事——等文章到五十篇再说。检索层也因此完全离线、零网络请求，天然可审计。</p>
+
+        <h2>五、检索与生成分离 + 真实问答示例</h2>
+
+        <p>脚本只负责检索，输出 Top-K 片段 JSON（含原文 URL）；生成层接任意 chat API，并强制要求<strong>带引用回答</strong>——附不上来源的回答不可信。实测一轮：</p>
+
+        <p><strong>问："怎么解决蒲公英上传时的验证码拦截？"</strong></p>
+
+        <pre><code>[检索] Top-4：
+  1. 《一条流水线，两个系统》· 四、上传蒲公英：Playwright 过验证码 (0.721)
+  2. 《Jenkins 打包通知体系》· 六、蒲公英上传：build 号的口径坑   (0.569)
+  3. 《一条流水线，两个系统》· 七、踩坑清单                      (0.549)
+  4. 《Jenkins 打包通知体系》· 九、踩坑速查表                    (0.546)</code></pre>
+
+        <p>Top-1 精准命中。生成的回答（glm-5.3-flash）：</p>
+
+        <blockquote>
+            <p>用 Playwright 无头浏览器模拟真实登录，绕过 API 直传被验证码拦截的问题：流水线触发时启动无头 Chromium 打开蒲公英登录页；遇到验证码环节，将验证码图片实时推送到企业微信，打包人直接在群里回复；登录成功后提取会话凭证交给上传环节。"验证码进群"设计的好处：验证码出现在收打包通知的同一个地方，不打断开发者。<strong>【来源】[1][3]</strong></p>
+        </blockquote>
+
+        <p>另外两问——"沙箱不可用时怎么处理"（Top-1 命中 Harness 文章的 fail-closed 小节，0.573）、"K线指标的单测怎么写"（Top-1 命中 kline-mcp 的指标层，0.650）——也都精准命中。一个 AI 辅助研发者的日常问题，检索器都能答上来。</p>
+
+        <h2>六、实测暴露的真实弱点</h2>
+
+        <p>第四问翻车了：<strong>"打包日报是几点发送的？周末发吗？"</strong>——正确答案在我刚更新的流水线文章 8.4 节（每天 18:25、周五周六不发），但 Top-4 全被老文章《Jenkins 打包通知体系》占住。</p>
+
+        <p>原因不难分析：新章节和通知体系文章语义高度重叠（都是"构建完成后通知"），而通知文章的<strong>整体向量更"纯"</strong>——全文都在讲通知，单章讲日报的新章节反而在余弦上吃亏。这正是业界要在向量检索之上加 <strong>reranker 重排</strong>和<strong>时间加权</strong>的原因。检索器的诚实弱点，比虚假的完美更有用——下一步补这两层再回头评测。</p>
+
+        <h2>七、踩坑清单</h2>
+
+        <table>
+            <tr><th>坑</th><th>现象</th><th>解法</th></tr>
+            <tr><td>网关模型列表没有 embedding</td><td>以为不支持就放弃了</td><td>列表≠能力，直接调端点实测（结果：真不支持，但排除了误判）</td></tr>
+            <tr><td>外网渠道 403 (Cloudflare 1010)</td><td>以为是 IP 拦截</td><td>伪装浏览器 UA 后得到明确答复："暂不支持 embeddings 接口"——比 403 有用</td></tr>
+            <tr><td>HuggingFace 直连超时</td><td>模型下载卡死</td><td><code>HF_ENDPOINT=https://hf-mirror.com</code> 镜像下载</td></tr>
+            <tr><td>LLM API 间歇 429</td><td>生成层频繁失败</td><td>多渠道轮换 + 重试；glm-5.3-flash 一次过</td></tr>
+            <tr><td>斜杠命令行参数带 ~ 展开问题</td><td>脚本内再展开一次导致路径歧义</td><td>shell 层展开，脚本只收绝对路径</td></tr>
+        </table>
+
+        <h2>八、成本小结</h2>
+
+        <p>全部成本：<strong>fastembed + numpy 两个 pip 包、一个 90MB 的 ONNX 模型、142 次本地嵌入（秒级）、一次 LLM 调用（几分钱）</strong>。没有向量库、没有索引文件、没有 embedding API 账单。</p>
+
+        <p>跑起来：</p>
+
+        <pre><code>git clone https://github.com/bayshier/blog-rag.git
+cd blog-rag && pip install fastembed numpy
+python3 rag_ask.py "你的问题"</code></pre>
+
+        <h2>九、下一步</h2>
+
+        <ul>
+            <li><strong>Reranker 重排 + 时间加权</strong>：解决语义重叠章节的竞争问题；</li>
+            <li><strong>接入企业微信机器人</strong>：把检索入口从命令行挪到群里，做成团队可用的"博客问答"；</li>
+            <li><strong>混合检索</strong>：BM25 关键词路 + 向量语义路双路召回，解决专有名词（如"蒲公英 buildKey"）的精确命中；</li>
+            <li><strong>语料扩容</strong>：日报、交接文档入库——从"博客问答"长成"工程知识库"。</li>
+        </ul>
+
+        <h2>十、小结</h2>
+
+        <p>做完这一遍，对"企业级 RAG"的理解从名词变成了肌肉记忆：<strong>RAG 的难点从来不在"调 embedding API"，而在语料从哪来（解析/切分）、准不准（混合检索/重排/评测）、谁能看（权限）</strong>。142 个 chunk 的个人博客用不上 Milvus——但"知道什么时候不用"和"知道怎么用"，是同一门学问的两半。</p>
+
+        <div class="article-end">
+            <span>Easin's Code Lab · <a href="easin.html" style="color:inherit;">作者：Easin</a></span>
+            <span><a href="easin.html">← 返回主页</a> · <a href="https://github.com/bayshier/blog-rag" target="_blank" rel="noopener">blog-rag ↗</a> · <a href="blog-harness-engineering.html">相关：Harness Engineering</a></span>
+        </div>
+
+    </div>
+</body>
+
+</html>
