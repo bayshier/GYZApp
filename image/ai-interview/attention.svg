@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 560" width="1160" height="560" role="img" aria-label="缩放点积注意力：Q、K、V 的计算流程">
+  <defs>
+    <marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .t { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .bt { font-size: 16px; font-weight: 600; fill: #0f172a; }
+      .bs { font-size: 12.5px; fill: #475569; }
+      .shape { font-size: 12px; fill: #0f766e; }
+      .note { font-size: 13px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="560" fill="#ffffff"/>
+  <text x="40" y="50" class="t" font-size="24" font-weight="700" fill="#0f172a">缩放点积注意力：Attention(Q,K,V) = softmax(QKᵀ/√dₖ)V</text>
+  <text x="40" y="78" class="t" font-size="14" fill="#64748b">每个 token 生成三个向量：Query 表示"我在找什么"，Key 表示"我能提供什么"，Value 是"实际带的信息"。</text>
+
+  <!-- Input X -->
+  <g>
+    <rect x="40" y="110" width="150" height="70" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="58" y="140" class="t bt">输入 X</text>
+    <text x="58" y="162" class="t shape">n × d_model</text>
+  </g>
+
+  <!-- projections -->
+  <path d="M190,128 L260,128 L260,196" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#c1)"/>
+  <path d="M190,145 L260,145 L260,268" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#c1)"/>
+  <path d="M190,162 L260,162 L260,340" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#c1)"/>
+
+  <g>
+    <rect x="270" y="196" width="130" height="56" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+    <text x="288" y="220" class="t bt">Q = XW_Q</text>
+    <text x="288" y="240" class="t shape">n × d_k</text>
+  </g>
+  <g>
+    <rect x="270" y="268" width="130" height="56" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+    <text x="288" y="292" class="t bt">K = XW_K</text>
+    <text x="288" y="312" class="t shape">n × d_k</text>
+  </g>
+  <g>
+    <rect x="270" y="340" width="130" height="56" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+    <text x="288" y="364" class="t bt">V = XW_V</text>
+    <text x="288" y="384" class="t shape">n × d_v</text>
+  </g>
+
+  <!-- QK^T -->
+  <g>
+    <rect x="450" y="232" width="170" height="66" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="468" y="258" class="t bt">QKᵀ</text>
+    <text x="468" y="280" class="t shape">n × n 相似度矩阵</text>
+  </g>
+  <path d="M400,224 L450,252" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#c1)"/>
+  <path d="M400,296 L450,272" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#c1)"/>
+
+  <!-- scale -->
+  <g>
+    <rect x="670" y="232" width="150" height="66" rx="10" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+    <text x="688" y="258" class="t bt">÷ √d_k</text>
+    <text x="688" y="280" class="t bs">防止 softmax 饱和</text>
+  </g>
+  <line x1="620" y1="265" x2="662" y2="265" stroke="#475569" stroke-width="1.6" marker-end="url(#c1)"/>
+
+  <!-- mask + softmax -->
+  <g>
+    <rect x="870" y="232" width="120" height="66" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="888" y="258" class="t bt">Mask</text>
+    <text x="888" y="280" class="t bs">因果 / padding</text>
+  </g>
+  <line x1="820" y1="265" x2="862" y2="265" stroke="#475569" stroke-width="1.6" marker-end="url(#c1)"/>
+
+  <g>
+    <rect x="870" y="330" width="120" height="66" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+    <text x="888" y="356" class="t bt">Softmax</text>
+    <text x="888" y="378" class="t bs">按行归一化</text>
+  </g>
+  <path d="M930,298 L930,322" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#c1)"/>
+
+  <!-- matmul V -->
+  <g>
+    <rect x="590" y="330" width="190" height="70" rx="10" fill="#f0f9ff" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="608" y="357" class="t bt">注意力权重 × V</text>
+    <text x="608" y="380" class="t shape">n × d_v 输出</text>
+  </g>
+  <path d="M870,363 L790,363" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#c1)"/>
+  <path d="M400,386 L400,424 L560,424 L560,370 L582,370" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#c1)"/>
+
+  <!-- output -->
+  <g>
+    <rect x="330" y="440" width="180" height="52" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="348" y="463" class="t bt">输出</text>
+    <text x="348" y="483" class="t shape">n × d_v</text>
+  </g>
+  <path d="M590,400 L590,466 L514,466" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#c1)"/>
+
+  <rect x="40" y="512" width="1080" height="36" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="60" y="536" class="t note">多头：把 d_model 切成 h 份并行做上面的运算，再拼接后过 W_O。复杂度 O(n²·d)，n 是序列长度。</text>
+</svg>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="面试题清单满地都是，能讲清「为什么」的答案很少。把 Agent / RAG / 微调 / Transformer / LangChain 五类 82 道题做成图文详解：每题 30 秒速答、机制展开、架构图、加分点和常见追问，附 5 张手绘 SVG 与 61 张流程图。">
+    <meta name="theme-color" content="#0a0e16">
+    <title>82 道 AI 面试题，做成了一本带图的答案书：AI Agent 题库开源实录 — Easin's Blog</title>
+    <link rel="shortcut icon" href="icon_logo.png" type="image/png">
+    <link rel="icon" href="icon_logo.png" type="image/png">
+    <link rel="stylesheet" href="css/blog.css">
+</head>
+
+<body>
+    <div class="article-wrap">
+
+        <a class="back-home" href="easin.html">← 返回主页</a>
+
+        <div class="article-meta">
+            <span class="tag hot">开源</span>
+            <span class="tag">AI Agent</span>
+            <span class="tag">面试</span>
+            <span class="tag">文档工程</span>
+        </div>
+
+        <h1 class="article-title">82 道 AI 面试题，做成了一本带图的答案书：AI Agent 题库开源实录</h1>
+        <div class="article-date">
+            2026.12 · by <a href="https://github.com/bayshier" target="_blank" rel="noopener">Easin</a>
+        </div>
+
+        <blockquote>
+            <p>面试题清单满地都是，能讲清「为什么」的答案很少。这次把手边流传的五张 AI 面试题截图整理成了一份图文题库：Agent、RAG、大模型微调、Transformer、LangChain 共 82 题，每题先给 30 秒速答，再展开机制、配架构图、补加分点和常见追问。仓库已开源：<a href="https://github.com/bayshier/ai-agent-interview" target="_blank" rel="noopener">bayshier/ai-agent-interview</a>。</p>
+        </blockquote>
+
+        <p>起因很普通：朋友转来五张截图，标题分别写着「Agent（40题）」「RAG（50题）」「大模型微调（60题）」「Transformer（30题）」「LangChain（30题）」，说是最近面试常考。我扫了一眼，题目本身不新，但有一半我答不完整——不是没听过，而是讲不出「为什么这样设计、什么场景不该用、踩过什么坑」。</p>
+
+        <p>于是做了个决定：不背题，把这些题当成一次系统复习，每道题写成能直接讲给面试官听的样子。写完发现体量不小：<strong>82 道题、约 3400 行 Markdown、61 张流程图、5 张手绘架构图</strong>。既然整理都整理了，就开源了。</p>
+
+        <figure>
+            <img src="image/ai-interview/agent-loop.svg" alt="Agent 循环架构图" class="wide" style="max-width:100%;width:100%;">
+            <figcaption>仓库里的第一张图：Agent 的「目标—规划—行动—环境—观察—反思」闭环。所有 Agent 的问题都可以挂到这条主线上。</figcaption>
+        </figure>
+
+        <h2>① 先解决「题目不全」这个尴尬</h2>
+
+        <p>动笔前先数了一遍：五张截图标注的总题数是 210（40+50+60+30+30），但每张图都只截到第 14–17 题——页面被裁断了，实际可见的只有 <strong>82 道</strong>（17+17+17+14+17）。</p>
+
+        <p>两个选择：按 210 道自己补全，或者只答看得见的。我选了后者，理由很实际——<strong>自己编的题目不叫题库</strong>。仓库 README 里写明了这个差异，章节编号也留好了位置，等拿到完整清单再按同样结构续补。</p>
+
+        <table>
+            <tr><th>章节</th><th>题数</th><th>核心考点</th><th>配图</th></tr>
+            <tr><td>Agent</td><td>17</td><td>定义、上下文、反思、工具调用、规划、评估</td><td>循环架构图 + 15 张流程图</td></tr>
+            <tr><td>RAG</td><td>17</td><td>分块、向量索引、过滤、检索质量、时效性</td><td>双链路架构图 + 12 张流程图</td></tr>
+            <tr><td>大模型微调</td><td>17</td><td>LoRA/QLoRA、显存、超参、过拟合、评测</td><td>LoRA 原理图 + 15 张流程图</td></tr>
+            <tr><td>Transformer</td><td>14</td><td>自注意力、多头、位置编码、LayerNorm</td><td>注意力计算图 + 11 张流程图</td></tr>
+            <tr><td>LangChain</td><td>17</td><td>组件、LCEL、Agent、RAG、长文档</td><td>五层结构图 + 8 张流程图</td></tr>
+        </table>
+
+        <h2>② 每道题的骨架：先把 30 秒版本背下来</h2>
+
+        <p>面试最怕的不是不会，是「知道但讲散」。所以每道题固定五段，逼自己先给结论：</p>
+
+        <pre><code>速答      30 秒能说完的版本，先给定义和结论
+展开      机制、公式、工程细节
+图示      结构图 / 时序图 / 对比表
+加分点    能拉开差距的取舍、踩坑、数据
+常见追问  面试官大概率接着问什么</code></pre>
+
+        <p>效果最好的是「速答」。比如「什么是 Agent」，速答只有一句：<strong>以 LLM 为决策核心，能循环调用工具并根据反馈调整直到达成目标的系统</strong>。说完这句，面试官才有兴趣听你展开四要素（模型、工具、记忆、循环）。</p>
+
+        <p>而真正拉开差距的是「加分点」。比如 Agent 那章我写了一句：生产系统里大部分号称 Agent 的东西，其实是<strong>带动态分支的 workflow</strong>——因为可控、可测、成本低。这句话比背十个框架名字有用。</p>
+
+        <h2>③ 五张手绘 SVG：不截图，全部矢量重画</h2>
+
+        <p>图文并茂的「图」有两种做法：截图或者画。截图省事，但截图里的字在手机上是糊的，而且没法改配色。所以关键的五张全部手写 SVG：</p>
+
+        <ul>
+            <li><strong>Agent 循环图</strong>：目标→规划→行动→环境→观察→反思，把「修正计划/重试」画成虚线回边；</li>
+            <li><strong>RAG 双链路图</strong>：离线索引与在线查询两条泳道，中间用「同一份向量空间」连起来；</li>
+            <li><strong>LoRA 原理图</strong>：W₀ 冻结、B(d×r) 与 A(r×k) 低秩分解，矩阵格子按真实比例画；</li>
+            <li><strong>注意力计算图</strong>：Q/K/V 投影→QKᵀ→÷√dₖ→Mask→Softmax→×V，每步标出张量形状；</li>
+            <li><strong>LangChain 五层图</strong>：应用/编排/组件/集成/可观测。</li>
+        </ul>
+
+        <figure>
+            <img src="image/ai-interview/rag-pipeline.svg" alt="RAG 离线索引与在线查询双链路" class="wide" style="max-width:100%;width:100%;">
+            <figcaption>RAG 那张图：上半部分离线建索引，下半部分在线检索生成，虚线标注「同一份向量空间」。</figcaption>
+        </figure>
+
+        <p>手写 SVG 有个隐藏成本：<strong>你得真的看一眼</strong>。第一版画完，LoRA 图底部两行说明文字直接叠在一起，注意力图里一条连线从「输出」框上压过去。肉眼看不出来，因为当时我压根没渲染。</p>
+
+        <p>后来固定了流程：先 <code>qlmanage -t</code> 出缩略图——结果它把宽图裁成了正方形，右侧全没了，等于没检查；改用无头 Chrome 按真实画布截图：</p>
+
+        <pre><code>CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+"$CHROME" --headless --disable-gpu --hide-scrollbars \
+  --screenshot=check.png --window-size=1240,660 \
+  "file://$PWD/assets/agent-loop.svg"</code></pre>
+
+        <p>这个办法的好处是可以批量跑、可以对比改前改后，五分钟就把五张图全部过了一遍。</p>
+
+        <h2>④ 另外 61 张图交给 Mermaid</h2>
+
+        <p>不是所有图都值得手绘。流程图、时序图、状态图这类「结构比美观重要」的，全部用 Mermaid——GitHub 原生渲染，改起来只是改几行文本。</p>
+
+        <p>比如工具调用，一张时序图就能把「模型不执行工具，只输出调用意图」讲清楚：</p>
+
+        <pre><code>sequenceDiagram
+    用户 ->> 模型: 任务 + 工具 schema
+    模型 ->> 运行时: tool_call(name, arguments)
+    运行时 ->> 运行时: 校验 / 权限 / 超时
+    运行时 ->> 工具: 执行
+    工具 -->> 运行时: 结果或错误
+    运行时 -->> 模型: tool_result（截断后）
+    模型 ->> 模型: 继续推理或收尾</code></pre>
+
+        <p>还有一类图是「对比」：ReAct 与 Plan-Execute 的控制流差异、前置过滤与后置过滤的流程差异、SFT 与 DPO 的位置差异。这种用 Mermaid 的 subgraph 两栏并排，比文字描述直观得多。</p>
+
+        <figure>
+            <img src="image/ai-interview/lora.svg" alt="LoRA 低秩分解原理图" class="wide" style="max-width:100%;width:100%;">
+            <figcaption>LoRA 图：左边 W₀ 冻结，中间 B 初始化为 0、A 高斯初始化，右边是两者相乘得到的完整更新。</figcaption>
+        </figure>
+
+        <h2>⑤ 三个写的时候才想明白的技术点</h2>
+
+        <p><strong>第一，LoRA 为什么 B 初始化为 0、A 却要随机。</strong> 很多人只答「保证初始 ΔW=0」，但那只解释了一半。完整推导是：ΔW=BA，B=0 确实让初始更新为零、模型行为不变；但如果 A 也置零，则 h=Ax=0，于是 ∂L/∂B = (∂L/∂out)·hᵀ = 0，两个矩阵都拿不到梯度，训练彻底停滞。A 用高斯初始化保证 h≠0，B 才有非零梯度；等 B 更新后，A 才开始学。</p>
+
+        <p><strong>第二，全参微调的显存到底怎么算。</strong> 面试常问「7B 全参要几张卡」。按混合精度 + Adam 拆开：权重 2 字节、主权重 4、梯度 4、Adam 一阶 4、二阶 4，合计约 18 字节/参数。7B 就是 126GB，80G 卡至少两张，实际要留激活余量，通常 4–8 张配 ZeRO-3。这个账能当场算出来，比背「大概要几百 G」强得多。</p>
+
+        <p><strong>第三，RAG 里最被低估的是分块，不是模型。</strong> 同一份文档，分块方式不同，召回率能差 20 个点以上；而表格是重灾区——按字符切会把表头语义切丢，正确做法是把每行转成「列名: 值」的句子。很多团队一上来就换更大的模型，其实先加重排、再改分块，收益高得多。</p>
+
+        <h2>⑥ 两个必须记下来的坑</h2>
+
+        <p>写文档也会踩坑，而且是那种「看起来没问题、渲染出来全乱」的坑。</p>
+
+        <p><strong>坑一：Markdown 表格里的竖线。</strong> 写 ALiBi 位置编码时，公式里有绝对值 <code>|i-j|</code>，直接放进表格单元格，Markdown 解析器把它当成了列分隔符——整张表从那一行开始错位。改成 <code>\lvert i-j \rvert</code> 才正常。同类问题还有公式里的 <code>|</code>、代码里的 <code>$</code>，在表格里都要小心。</p>
+
+        <p><strong>坑二：中文标题会改掉锚点。</strong> 把英文标题翻成中文后，GitHub 自动生成的锚点全变了，原本的目录跳转全部失效。解法是给被链接的标题补显式 <code>&lt;a name="原slug"&gt;&lt;/a&gt;</code>，然后用脚本把所有内部链接跑一遍校验。这次就漏了一个「无线调试」的锚点，三处链接全断，第二个提交才补上。</p>
+
+        <h2>⑦ 怎么用这份题库</h2>
+
+        <table>
+            <tr><th>场景</th><th>用法</th></tr>
+            <tr><td>面试前 3 天</td><td>按章读「速答」+ 看配图，建立整体框架</td></tr>
+            <tr><td>面试前 1 天</td><td>只看每题的「加分点」和「常见追问」，查漏补缺</td></tr>
+            <tr><td>临场 30 秒</td><td>背每题的「一句话」，被追问再展开机制与取舍</td></tr>
+            <tr><td>自测</td><td>遮住正文只看题目复述，讲不出来的标记二刷</td></tr>
+        </table>
+
+        <p>另外 README 里单独列了「高频追问 TOP 10」，比如「Agent 和 workflow 的边界在哪」「RAG 召回不准按什么顺序排查」「LoRA 的 r 和 alpha 怎么选」——这十个问题不论投哪个方向都容易遇到，可以先只看这一页。</p>
+
+        <h2>⑧ 一点说明</h2>
+
+        <p>内容是我自己的理解和整理，<strong>不保证与任何公司的标准答案一致</strong>；代码示例是示意，接口以各框架当前版本文档为准。题目来源是网络流传的清单截图（水印为公众号「小李学AI」），我只做了答案与配图，题目版权归原作者。</p>
+
+        <p>如果你手上有完整的 210 道题清单，欢迎发我，按现在的结构补全只是时间问题；发现答案有错也欢迎直接提 issue——这种仓库最怕的不是不全，是写错了还被人背下去。</p>
+
+        <div class="repo-cards">
+            <a class="repo-card" href="https://github.com/bayshier/ai-agent-interview" target="_blank" rel="noopener">
+                <div class="repo-name">bayshier/ai-agent-interview</div>
+                <div class="repo-desc">AI Agent 面试题库图文详解，82 题（MIT）</div>
+            </a>
+            <a class="repo-card" href="https://github.com/bayshier/ai-agent-interview/blob/main/01-agent.md" target="_blank" rel="noopener">
+                <div class="repo-name">先从 Agent 那一章看</div>
+                <div class="repo-desc">17 题 + 循环架构图 + 15 张流程图</div>
+            </a>
+        </div>
+
+        <hr>
+
+        <p>照例声明：题库是学习资料，不是「押题卷」，更不构成任何职业建议。面试真正的分水岭，还是你有没有在真实系统里做过取舍。</p>
+
+        <div class="article-end">
+            <span>Easin's Code Lab · <a href="easin.html" style="color:inherit;">作者：Easin</a></span>
+            <span><a href="easin.html">← 返回主页</a> · <a href="blog-pelican-isle.html">上一篇：鹈鹕环岛记</a> · <a href="https://github.com/bayshier" target="_blank" rel="noopener">GitHub ↗</a></span>
+        </div>
+
+    </div>
+</body>
+
+</html>
