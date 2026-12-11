@@ -50,12 +50,14 @@
 
         <table>
             <tr><th>章节</th><th>题数</th><th>核心考点</th><th>配图</th></tr>
-            <tr><td>Agent</td><td>17</td><td>定义、上下文、反思、工具调用、规划、评估</td><td>循环架构图 + 15 张流程图</td></tr>
-            <tr><td>RAG</td><td>17</td><td>分块、向量索引、过滤、检索质量、时效性</td><td>双链路架构图 + 12 张流程图</td></tr>
-            <tr><td>大模型微调</td><td>17</td><td>LoRA/QLoRA、显存、超参、过拟合、评测</td><td>LoRA 原理图 + 15 张流程图</td></tr>
-            <tr><td>Transformer</td><td>14</td><td>自注意力、多头、位置编码、LayerNorm</td><td>注意力计算图 + 11 张流程图</td></tr>
-            <tr><td>LangChain</td><td>17</td><td>组件、LCEL、Agent、RAG、长文档</td><td>五层结构图 + 8 张流程图</td></tr>
+            <tr><td><a href="https://github.com/bayshier/ai-agent-interview/blob/main/01-agent.md" target="_blank" rel="noopener">Agent</a></td><td>17</td><td>定义、上下文、反思、工具调用、规划、评估</td><td>循环架构图 + 15 张流程图</td></tr>
+            <tr><td><a href="https://github.com/bayshier/ai-agent-interview/blob/main/02-rag.md" target="_blank" rel="noopener">RAG</a></td><td>17</td><td>分块、向量索引、过滤、检索质量、时效性</td><td>双链路架构图 + 12 张流程图</td></tr>
+            <tr><td><a href="https://github.com/bayshier/ai-agent-interview/blob/main/03-finetuning.md" target="_blank" rel="noopener">大模型微调</a></td><td>17</td><td>LoRA/QLoRA、显存、超参、过拟合、评测</td><td>LoRA 原理图 + 15 张流程图</td></tr>
+            <tr><td><a href="https://github.com/bayshier/ai-agent-interview/blob/main/04-transformer.md" target="_blank" rel="noopener">Transformer</a></td><td>14</td><td>自注意力、多头、位置编码、LayerNorm</td><td>注意力计算图 + 11 张流程图</td></tr>
+            <tr><td><a href="https://github.com/bayshier/ai-agent-interview/blob/main/05-langchain.md" target="_blank" rel="noopener">LangChain</a></td><td>17</td><td>组件、LCEL、Agent、RAG、长文档</td><td>五层结构图 + 8 张流程图</td></tr>
         </table>
+
+        <p>下面每提到具体题目，我都会给出仓库里对应那一节的直达链接——文章是导读，完整答案和配图在仓库里。</p>
 
         <h2>② 每道题的骨架：先把 30 秒版本背下来</h2>
 
@@ -67,20 +69,20 @@
 加分点    能拉开差距的取舍、踩坑、数据
 常见追问  面试官大概率接着问什么</code></pre>
 
-        <p>效果最好的是「速答」。比如「什么是 Agent」，速答只有一句：<strong>以 LLM 为决策核心，能循环调用工具并根据反馈调整直到达成目标的系统</strong>。说完这句，面试官才有兴趣听你展开四要素（模型、工具、记忆、循环）。</p>
+        <p>效果最好的是「速答」。比如<a href="https://github.com/bayshier/ai-agent-interview/blob/main/01-agent.md#1-什么是-agent" target="_blank" rel="noopener">「什么是 Agent」</a>，速答只有一句：<strong>以 LLM 为决策核心，能循环调用工具并根据反馈调整直到达成目标的系统</strong>。说完这句，面试官才有兴趣听你展开四要素（模型、工具、记忆、循环）。</p>
 
-        <p>而真正拉开差距的是「加分点」。比如 Agent 那章我写了一句：生产系统里大部分号称 Agent 的东西，其实是<strong>带动态分支的 workflow</strong>——因为可控、可测、成本低。这句话比背十个框架名字有用。</p>
+        <p>而真正拉开差距的是「加分点」。比如 Agent 那章我写了一句：生产系统里大部分号称 Agent 的东西，其实是<strong>带动态分支的 workflow</strong>——因为可控、可测、成本低。这句话比背十个框架名字有用。完整版在<a href="https://github.com/bayshier/ai-agent-interview/blob/main/01-agent.md#8-到底什么让-agent-有了自治的能力" target="_blank" rel="noopener">第 8 题：到底是什么让 Agent 有了自治的能力</a>。</p>
 
         <h2>③ 五张手绘 SVG：不截图，全部矢量重画</h2>
 
         <p>图文并茂的「图」有两种做法：截图或者画。截图省事，但截图里的字在手机上是糊的，而且没法改配色。所以关键的五张全部手写 SVG：</p>
 
         <ul>
-            <li><strong>Agent 循环图</strong>：目标→规划→行动→环境→观察→反思，把「修正计划/重试」画成虚线回边；</li>
-            <li><strong>RAG 双链路图</strong>：离线索引与在线查询两条泳道，中间用「同一份向量空间」连起来；</li>
-            <li><strong>LoRA 原理图</strong>：W₀ 冻结、B(d×r) 与 A(r×k) 低秩分解，矩阵格子按真实比例画；</li>
-            <li><strong>注意力计算图</strong>：Q/K/V 投影→QKᵀ→÷√dₖ→Mask→Softmax→×V，每步标出张量形状；</li>
-            <li><strong>LangChain 五层图</strong>：应用/编排/组件/集成/可观测。</li>
+            <li><strong><a href="https://github.com/bayshier/ai-agent-interview/blob/main/01-agent.md" target="_blank" rel="noopener">Agent 循环图</a></strong>：目标→规划→行动→环境→观察→反思，把「修正计划/重试」画成虚线回边；</li>
+            <li><strong><a href="https://github.com/bayshier/ai-agent-interview/blob/main/02-rag.md" target="_blank" rel="noopener">RAG 双链路图</a></strong>：离线索引与在线查询两条泳道，中间用「同一份向量空间」连起来；</li>
+            <li><strong><a href="https://github.com/bayshier/ai-agent-interview/blob/main/03-finetuning.md" target="_blank" rel="noopener">LoRA 原理图</a></strong>：W₀ 冻结、B(d×r) 与 A(r×k) 低秩分解，矩阵格子按真实比例画；</li>
+            <li><strong><a href="https://github.com/bayshier/ai-agent-interview/blob/main/04-transformer.md" target="_blank" rel="noopener">注意力计算图</a></strong>：Q/K/V 投影→QKᵀ→÷√dₖ→Mask→Softmax→×V，每步标出张量形状；</li>
+            <li><strong><a href="https://github.com/bayshier/ai-agent-interview/blob/main/05-langchain.md" target="_blank" rel="noopener">LangChain 五层图</a></strong>：应用/编排/组件/集成/可观测。</li>
         </ul>
 
         <figure>
@@ -123,11 +125,11 @@
 
         <h2>⑤ 三个写的时候才想明白的技术点</h2>
 
-        <p><strong>第一，LoRA 为什么 B 初始化为 0、A 却要随机。</strong> 很多人只答「保证初始 ΔW=0」，但那只解释了一半。完整推导是：ΔW=BA，B=0 确实让初始更新为零、模型行为不变；但如果 A 也置零，则 h=Ax=0，于是 ∂L/∂B = (∂L/∂out)·hᵀ = 0，两个矩阵都拿不到梯度，训练彻底停滞。A 用高斯初始化保证 h≠0，B 才有非零梯度；等 B 更新后，A 才开始学。</p>
+        <p><strong>第一，LoRA 为什么 B 初始化为 0、A 却要随机。</strong> 很多人只答「保证初始 ΔW=0」，但那只解释了一半。完整推导是：ΔW=BA，B=0 确实让初始更新为零、模型行为不变；但如果 A 也置零，则 h=Ax=0，于是 ∂L/∂B = (∂L/∂out)·hᵀ = 0，两个矩阵都拿不到梯度，训练彻底停滞。A 用高斯初始化保证 h≠0，B 才有非零梯度；等 B 更新后，A 才开始学。<a href="https://github.com/bayshier/ai-agent-interview/blob/main/03-finetuning.md#5-为何-lora-初始化-b0-而-a-为高斯分布初始化" target="_blank" rel="noopener">完整推导在 03 第 5 题 ↗</a></p>
 
-        <p><strong>第二，全参微调的显存到底怎么算。</strong> 面试常问「7B 全参要几张卡」。按混合精度 + Adam 拆开：权重 2 字节、主权重 4、梯度 4、Adam 一阶 4、二阶 4，合计约 18 字节/参数。7B 就是 126GB，80G 卡至少两张，实际要留激活余量，通常 4–8 张配 ZeRO-3。这个账能当场算出来，比背「大概要几百 G」强得多。</p>
+        <p><strong>第二，全参微调的显存到底怎么算。</strong> 面试常问「7B 全参要几张卡」。按混合精度 + Adam 拆开：权重 2 字节、主权重 4、梯度 4、Adam 一阶 4、二阶 4，合计约 18 字节/参数。7B 就是 126GB，80G 卡至少两张，实际要留激活余量，通常 4–8 张配 ZeRO-3。这个账能当场算出来，比背「大概要几百 G」强得多。<a href="https://github.com/bayshier/ai-agent-interview/blob/main/03-finetuning.md#7-全参数微调所需的显存怎么算" target="_blank" rel="noopener">显存拆解表在 03 第 7 题 ↗</a></p>
 
-        <p><strong>第三，RAG 里最被低估的是分块，不是模型。</strong> 同一份文档，分块方式不同，召回率能差 20 个点以上；而表格是重灾区——按字符切会把表头语义切丢，正确做法是把每行转成「列名: 值」的句子。很多团队一上来就换更大的模型，其实先加重排、再改分块，收益高得多。</p>
+        <p><strong>第三，RAG 里最被低估的是分块，不是模型。</strong> 同一份文档，分块方式不同，召回率能差 20 个点以上；而表格是重灾区——按字符切会把表头语义切丢，正确做法是把每行转成「列名: 值」的句子。很多团队一上来就换更大的模型，其实先加重排、再改分块，收益高得多。<a href="https://github.com/bayshier/ai-agent-interview/blob/main/02-rag.md#3-文本数据分块有哪些不同的方法" target="_blank" rel="noopener">分块方法对比在 02 第 3 题 ↗</a></p>
 
         <h2>⑥ 两个必须记下来的坑</h2>
 
@@ -149,7 +151,55 @@
 
         <p>另外 README 里单独列了「高频追问 TOP 10」，比如「Agent 和 workflow 的边界在哪」「RAG 召回不准按什么顺序排查」「LoRA 的 r 和 alpha 怎么选」——这十个问题不论投哪个方向都容易遇到，可以先只看这一页。</p>
 
-        <h2>⑧ 一点说明</h2>
+        <h2>⑧ 题目直达索引</h2>
+
+        <p>文中提到、以及最常被追问的题，可以直接点进仓库对应小节（GitHub 会自动定位到那一题）：</p>
+
+        <h3>Agent · <a href="https://github.com/bayshier/ai-agent-interview/blob/main/01-agent.md" target="_blank" rel="noopener">01-agent.md</a></h3>
+        <ul>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/01-agent.md#1-什么是-agent" target="_blank" rel="noopener">第 1 题：什么是 Agent</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/01-agent.md#5-llm-agent-有什么关键能力" target="_blank" rel="noopener">第 5 题：LLM Agent 有什么关键能力</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/01-agent.md#8-到底什么让-agent-有了自治的能力" target="_blank" rel="noopener">第 8 题：什么让 Agent 有了自治能力</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/01-agent.md#13-agent-如何调用工具工具调用的流程是什么" target="_blank" rel="noopener">第 13 题：工具调用流程</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/01-agent.md#14-如何设计-agent-的工具系统需要考虑哪些因素" target="_blank" rel="noopener">第 14 题：如何设计工具系统</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/01-agent.md#17-如何评估-agent-的规划质量规划失败时如何改进" target="_blank" rel="noopener">第 17 题：规划质量评估与改进</a></li>
+        </ul>
+
+        <h3>RAG · <a href="https://github.com/bayshier/ai-agent-interview/blob/main/02-rag.md" target="_blank" rel="noopener">02-rag.md</a></h3>
+        <ul>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/02-rag.md#3-文本数据分块有哪些不同的方法" target="_blank" rel="noopener">第 3 题：文本分块的方法</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/02-rag.md#4-向量索引向量数据库和向量插件有什么区别" target="_blank" rel="noopener">第 4 题：向量索引、数据库与插件的区别</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/02-rag.md#5-向量数据库中过滤的类型及挑战有哪些" target="_blank" rel="noopener">第 5 题：向量库过滤的类型与挑战</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/02-rag.md#7-rag-如何提高-ai-模型的响应准确性" target="_blank" rel="noopener">第 7 题：如何提高响应准确性</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/02-rag.md#17-rag-如何确保响应基于最新信息" target="_blank" rel="noopener">第 17 题：如何保证信息最新</a></li>
+        </ul>
+
+        <h3>大模型微调 · <a href="https://github.com/bayshier/ai-agent-interview/blob/main/03-finetuning.md" target="_blank" rel="noopener">03-finetuning.md</a></h3>
+        <ul>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/03-finetuning.md#5-为何-lora-初始化-b0-而-a-为高斯分布初始化" target="_blank" rel="noopener">第 5 题：为什么 LoRA 的 B=0、A 高斯初始化</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/03-finetuning.md#6-什么是-lora-和-qlora" target="_blank" rel="noopener">第 6 题：LoRA 与 QLoRA</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/03-finetuning.md#7-全参数微调所需的显存怎么算" target="_blank" rel="noopener">第 7 题：全参微调的显存计算</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/03-finetuning.md#8-为什么-sft-之后感觉-llm-变傻了" target="_blank" rel="noopener">第 8 题：SFT 之后为什么变「傻」</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/03-finetuning.md#15-如何迅速评估并提升大型模型数据集的质量" target="_blank" rel="noopener">第 15 题：快速评估数据集质量</a></li>
+        </ul>
+
+        <h3>Transformer · <a href="https://github.com/bayshier/ai-agent-interview/blob/main/04-transformer.md" target="_blank" rel="noopener">04-transformer.md</a></h3>
+        <ul>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/04-transformer.md#4-请详细解释-transformer-模型中的自注意力机制是如何工作的" target="_blank" rel="noopener">第 4 题：自注意力如何工作</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/04-transformer.md#7-transformer-为什么-q-和-k-使用不同的权重矩阵生成为何不能使用同一个值进行自身的点乘" target="_blank" rel="noopener">第 7 题：为什么 Q、K 用不同权重</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/04-transformer.md#8-transformer-计算-attention-的时候为何选择点乘而不是加法两者计算复杂度和效果上有什么区别" target="_blank" rel="noopener">第 8 题：点乘 vs 加法注意力</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/04-transformer.md#14-为什么-transformer-块使用-layernorm-而不是-batchnorm" target="_blank" rel="noopener">第 14 题：为什么用 LayerNorm</a></li>
+        </ul>
+
+        <h3>LangChain · <a href="https://github.com/bayshier/ai-agent-interview/blob/main/05-langchain.md" target="_blank" rel="noopener">05-langchain.md</a></h3>
+        <ul>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/05-langchain.md#5-langchain-中的链是什么它们是如何工作的" target="_blank" rel="noopener">第 5 题：链是什么、如何工作</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/05-langchain.md#6-langchain-中的代理是什么它们与链有何不同" target="_blank" rel="noopener">第 6 题：代理与链的区别</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/05-langchain.md#14-解释-langchain-表达式语言lcel及其用例" target="_blank" rel="noopener">第 14 题：LCEL 及用例</a></li>
+            <li><a href="https://github.com/bayshier/ai-agent-interview/blob/main/05-langchain.md#17-如何使用-langchain-高效处理长文档" target="_blank" rel="noopener">第 17 题：高效处理长文档</a></li>
+        </ul>
+
+        <h2>⑨ 一点说明</h2>
 
         <p>内容是我自己的理解和整理，<strong>不保证与任何公司的标准答案一致</strong>；代码示例是示意，接口以各框架当前版本文档为准。题目来源是网络流传的清单截图（水印为公众号「小李学AI」），我只做了答案与配图，题目版权归原作者。</p>
 
