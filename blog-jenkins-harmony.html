@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="股宇宙双端自动化打包实录：一条 Jenkins 流水线完成 Android 签名打包→蒲公英上传→鸿蒙签名打包→AppGallery Connect 发布→GitHub Pages 下载页更新。Playwright 无头登录解决蒲公英验证码，tkinter 弹窗让签名密码不进脚本不进日志。2026.11 补记第二季：360 加固与 10 渠道包、蒲公英 buildKey 直下、打包日报。2026.12 补记第三季：自助门户、CI 状态大屏与构建热力图、看护任务家族、Bugly 符号表自动上传、蒲公英水位自动清理。2026.12 补记第四季：禅道 Bug 每日速览、Mac 主-代理分布式构建。2026.12 下旬补记：加固触发页、CI 大屏 2.0（线上版本走势/地域分布）与线上运营数据矩阵、代码提交流视图。2026.12 补记第五季（内网实拍图）：工具控制台（加固触发 + 群推送开关）、消息构建号可点溯源、股宇宙云测（网页选设备装包 + 实时投屏 + 占用锁/强制接管）、蒲公英上传停滞检测（速度下限）。">
     <meta name="theme-color" content="#0a0e16">
-    <title>一条流水线，两个系统 — Easin's Blog</title>
+    <title>股宇宙 AI 基础设施建设实录 — Easin's Blog</title>
     <link rel="shortcut icon" href="icon_logo.png" type="image/png">
     <link rel="stylesheet" href="css/blog.css?v=20261203">
 </head>
@@ -17,26 +17,31 @@
         <a class="back-home" href="easin.html">← 返回主页</a>
 
         <div class="article-meta">
-            <span class="tag hot">Jenkins</span>
+            <span class="tag hot">AI 基础设施</span>
+            <span class="tag">Jenkins</span>
             <span class="tag">CI/CD</span>
             <span class="tag">HarmonyOS</span>
-            <span class="tag">Playwright</span>
             <span class="tag">双端发布</span>
         </div>
 
-        <h1 class="article-title">一条流水线，两个系统：股宇宙双端自动化打包实录（Android + HarmonyOS）</h1>
+        <h1 class="article-title">股宇宙 AI 基础设施建设实录：从一条流水线到研发中枢（Android + HarmonyOS）</h1>
         <div class="article-date">
             2026.09 · 更新于 2026.12 · by <a href="https://github.com/bayshier" target="_blank" rel="noopener">Easin</a>
         </div>
 
         <blockquote>
-            <p>股宇宙 APP 有了鸿蒙版之后，打包从"一条命令"变成了"两套流程"——Android 签名、蒲公英上传、鸿蒙签名、AGC 发布、下载页更新，每一步都机械但都不能错。这篇记录我怎么把<strong>五个手工步骤压进一条 Jenkins 流水线</strong>：Playwright 无头浏览器过蒲公英的验证码，tkinter 弹窗让签名密码<strong>不进脚本、不进日志</strong>，一次提交双端齐发。</p>
+            <p><strong>这套东西现在的名字是「AI 基础设施」</strong>——不是一台打包机，而是研发二部的交付底座：构建、签名、加固、分发、数据洞察全部自动化，人只保留「是否发布、发给谁」两个决策。它最初确实只是一条流水线：股宇宙 APP 有了鸿蒙版之后，打包从"一条命令"变成了"两套流程"，每一步都机械但都不能错。这篇记录它怎么从<strong>把五个手工步骤压进一条 Jenkins 流水线</strong>开始，用五季长成一个研发中枢。</p>
             <p><strong>2026.11 补记：</strong>九月之后流水线又长出了第二季——<strong>360 加固与 10 渠道包一条命令出齐</strong>、蒲公英短链直下破局、打包日报定时自动汇总。见第八节。</p>
             <p><strong>2026.12 补记：</strong>第三季从"打包"走向了"运营"——<strong>三个内网自助门户</strong>（包查询 / 项目信息文档 / CI 状态大屏）、GitHub 风构建热力图、看护任务家族（磁盘水位 / 证书到期 / 机器人健康）、Bugly 符号表自动上传、蒲公英水位自动清理。见第九节。</p>
             <p><strong>2026.12 补记 2：</strong>第四季把边界推得更远——<strong>禅道 Bug 每日速览</strong>进企微（网页会话 + HTML 解析的无奈与务实）、<strong>空闲 Mac 接入为构建代理节点</strong>（主-代理分布式构建，忙时溢出分流），以及一次"演习全绿、真上战场才翻车"的深刻教训。见第十节。</p>
             <p><strong>2026.12 下旬补记：</strong>加固触发页上线——报个构建号、输口令即触发（见 8.6）；CI 大屏升级 2.0——接入<strong>线上版本走势与地域分布</strong>，个人主页的数字雨也搬上了大屏（见 9.8）；下旬继续扩成<strong>线上运营数据矩阵</strong>（活跃与新增 / 渗透率 / 功能热度 / 设备 / 用户构成 / 城市，DataFinder API 每日自动更新）+ <strong>代码提交流视图</strong>（一眼看出哪些提交还没打包），任务卡进度条重做为熊猫火箭（见 9.9 / 9.10）。</p>
             <p><strong>2026.12 补记 3：</strong>第五季回到了"人怎么用"——<strong>工具控制台</strong>（加固口令触发 + 群推送开关）、消息里每个构建号<strong>点得动</strong>、<strong>股宇宙云测</strong>（网页里选设备装包 + 实时投屏，带占用锁与强制接管），以及一次"上传卡住 15 分钟"的假故障复盘。见第十一节。</p>
         </blockquote>
+
+        <figure>
+            <img class="wide" src="image/jenkins-infra/dashboard-live.gif" alt="CI 状态看板动图：双端打包与代理节点、今日统计、打包热力图、线上版本走势" loading="lazy" />
+            <figcaption>它现在的样子（动图 · 内网实拍）：双端打包与代理节点四张任务卡、今日构建统计、打包热力图、线上版本走势——数据每分钟刷新</figcaption>
+        </figure>
 
         <h2>一、为什么要做双端流水线</h2>
 
