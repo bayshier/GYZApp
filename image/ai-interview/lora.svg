@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 520" width="1040" height="520" role="img" aria-label="LoRA：冻结原权重，用两个低秩矩阵近似权重更新">
+  <defs>
+    <marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d97706"/>
+    </marker>
+    <style>
+      .t { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .bt { font-size: 16px; font-weight: 600; fill: #0f172a; }
+      .bs { font-size: 13px; fill: #475569; }
+      .cell { fill: #e2e8f0; stroke: #ffffff; stroke-width: 1; }
+      .cellf { fill: #cbd5e1; stroke: #ffffff; stroke-width: 1; }
+      .cellt { fill: #fbbf24; stroke: #ffffff; stroke-width: 1; }
+      .cellt2 { fill: #f59e0b; stroke: #ffffff; stroke-width: 1; }
+      .note { font-size: 13px; fill: #64748b; }
+      .eq { font-size: 16px; fill: #0f172a; }
+    </style>
+  </defs>
+
+  <rect width="1040" height="520" fill="#ffffff"/>
+  <text x="40" y="50" class="t" font-size="24" font-weight="700" fill="#0f172a">LoRA：把权重更新拆成两个很小的矩阵</text>
+  <text x="40" y="78" class="t" font-size="14" fill="#64748b">W₀ 冻结不动，只训练 B（d×r）和 A（r×k）。r 通常取 8–64，可训练参数降到原来的 0.1%–1%。</text>
+
+  <!-- x input -->
+  <text x="52" y="300" class="t" font-size="20" fill="#0f172a">x</text>
+  <line x1="72" y1="294" x2="132" y2="294" stroke="#475569" stroke-width="1.6" marker-end="url(#b1)"/>
+
+  <!-- W0 matrix -->
+  <text x="150" y="170" class="t bt">W₀（冻结）</text>
+  <text x="150" y="192" class="t bs">d × k，主体知识</text>
+  <g transform="translate(150,210)">
+    <rect width="180" height="180" fill="none"/>
+    <g>
+      <rect x="0" y="0" width="30" height="30" class="cell"/><rect x="30" y="0" width="30" height="30" class="cellf"/><rect x="60" y="0" width="30" height="30" class="cell"/><rect x="90" y="0" width="30" height="30" class="cellf"/><rect x="120" y="0" width="30" height="30" class="cell"/><rect x="150" y="0" width="30" height="30" class="cellf"/>
+      <rect x="0" y="30" width="30" height="30" class="cellf"/><rect x="30" y="30" width="30" height="30" class="cell"/><rect x="60" y="30" width="30" height="30" class="cellf"/><rect x="90" y="30" width="30" height="30" class="cell"/><rect x="120" y="30" width="30" height="30" class="cellf"/><rect x="150" y="30" width="30" height="30" class="cell"/>
+      <rect x="0" y="60" width="30" height="30" class="cell"/><rect x="30" y="60" width="30" height="30" class="cellf"/><rect x="60" y="60" width="30" height="30" class="cell"/><rect x="90" y="60" width="30" height="30" class="cellf"/><rect x="120" y="60" width="30" height="30" class="cell"/><rect x="150" y="60" width="30" height="30" class="cellf"/>
+      <rect x="0" y="90" width="30" height="30" class="cellf"/><rect x="30" y="90" width="30" height="30" class="cell"/><rect x="60" y="90" width="30" height="30" class="cellf"/><rect x="90" y="90" width="30" height="30" class="cell"/><rect x="120" y="90" width="30" height="30" class="cellf"/><rect x="150" y="90" width="30" height="30" class="cell"/>
+      <rect x="0" y="120" width="30" height="30" class="cell"/><rect x="30" y="120" width="30" height="30" class="cellf"/><rect x="60" y="120" width="30" height="30" class="cell"/><rect x="90" y="120" width="30" height="30" class="cellf"/><rect x="120" y="120" width="30" height="30" class="cell"/><rect x="150" y="120" width="30" height="30" class="cellf"/>
+      <rect x="0" y="150" width="30" height="30" class="cellf"/><rect x="30" y="150" width="30" height="30" class="cell"/><rect x="60" y="150" width="30" height="30" class="cellf"/><rect x="90" y="150" width="30" height="30" class="cell"/><rect x="120" y="150" width="30" height="30" class="cellf"/><rect x="150" y="150" width="30" height="30" class="cell"/>
+    </g>
+  </g>
+  <text x="150" y="412" class="t bs">全部参数：不参与梯度更新</text>
+  <text x="150" y="432" class="t bs">约 16–18 字节/参数（fp32 优化器状态）</text>
+
+  <!-- plus -->
+  <text x="366" y="315" class="t" font-size="28" fill="#94a3b8">+</text>
+
+  <!-- B matrix -->
+  <text x="420" y="170" class="t bt">B（可训练）</text>
+  <text x="420" y="192" class="t bs">d × r</text>
+  <g transform="translate(420,210)">
+    <rect x="0" y="0" width="27" height="27" class="cellt"/><rect x="27" y="0" width="27" height="27" class="cellt2"/><rect x="54" y="0" width="27" height="27" class="cellt"/>
+    <rect x="0" y="27" width="27" height="27" class="cellt2"/><rect x="27" y="27" width="27" height="27" class="cellt"/><rect x="54" y="27" width="27" height="27" class="cellt2"/>
+    <rect x="0" y="54" width="27" height="27" class="cellt"/><rect x="27" y="54" width="27" height="27" class="cellt2"/><rect x="54" y="54" width="27" height="27" class="cellt"/>
+    <rect x="0" y="81" width="27" height="27" class="cellt2"/><rect x="27" y="81" width="27" height="27" class="cellt"/><rect x="54" y="81" width="27" height="27" class="cellt2"/>
+    <rect x="0" y="108" width="27" height="27" class="cellt"/><rect x="27" y="108" width="27" height="27" class="cellt2"/><rect x="54" y="108" width="27" height="27" class="cellt"/>
+    <rect x="0" y="135" width="27" height="27" class="cellt2"/><rect x="27" y="135" width="27" height="27" class="cellt"/><rect x="54" y="135" width="27" height="27" class="cellt2"/>
+  </g>
+  <text x="420" y="412" class="t" font-size="13" fill="#b45309">初始化为 0</text>
+  <text x="420" y="432" class="t bs">训练起点 ΔW = 0</text>
+
+  <!-- times -->
+  <text x="512" y="315" class="t" font-size="24" fill="#94a3b8">×</text>
+
+  <!-- A matrix -->
+  <text x="556" y="170" class="t bt">A（可训练）</text>
+  <text x="556" y="192" class="t bs">r × k</text>
+  <g transform="translate(556,210)">
+    <rect x="0" y="0" width="27" height="27" class="cellt2"/><rect x="27" y="0" width="27" height="27" class="cellt"/><rect x="54" y="0" width="27" height="27" class="cellt2"/><rect x="81" y="0" width="27" height="27" class="cellt"/><rect x="108" y="0" width="27" height="27" class="cellt2"/><rect x="135" y="0" width="27" height="27" class="cellt"/>
+    <rect x="0" y="27" width="27" height="27" class="cellt"/><rect x="27" y="27" width="27" height="27" class="cellt2"/><rect x="54" y="27" width="27" height="27" class="cellt"/><rect x="81" y="27" width="27" height="27" class="cellt2"/><rect x="108" y="27" width="27" height="27" class="cellt"/><rect x="135" y="27" width="27" height="27" class="cellt2"/>
+    <rect x="0" y="54" width="27" height="27" class="cellt2"/><rect x="27" y="54" width="27" height="27" class="cellt"/><rect x="54" y="54" width="27" height="27" class="cellt2"/><rect x="81" y="54" width="27" height="27" class="cellt"/><rect x="108" y="54" width="27" height="27" class="cellt2"/><rect x="135" y="54" width="27" height="27" class="cellt"/>
+  </g>
+  <text x="556" y="412" class="t" font-size="13" fill="#b45309">高斯初始化</text>
+  <text x="556" y="432" class="t bs">打破对称、有梯度</text>
+
+  <!-- equals output -->
+  <text x="712" y="315" class="t" font-size="24" fill="#94a3b8">→</text>
+  <text x="756" y="170" class="t bt">ΔW = BA</text>
+  <text x="756" y="192" class="t bs">恰好一个完整的 d × k 更新</text>
+  <g transform="translate(756,210)">
+    <rect width="180" height="180" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4" rx="6"/>
+  </g>
+  <text x="772" y="300" class="t bs" font-size="12">参数量：d×r + r×k</text>
+  <text x="772" y="322" class="t bs" font-size="12">≈ r × (d+k)，远小于 d×k</text>
+
+  <!-- formula bar -->
+  <rect x="40" y="452" width="960" height="48" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="60" y="483" class="t eq">y = W₀x + (α / r) · BAx　　合并时直接把 BA 加到 W₀，推理不增加任何延迟</text>
+</svg>

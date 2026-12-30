@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 510" width="1020" height="510" role="img" aria-label="Agent 循环：目标、规划、行动、环境、观察、反思与记忆">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed"/>
+    </marker>
+    <style>
+      .t { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .bt { font-size: 17px; font-weight: 600; fill: #0f172a; }
+      .bs { font-size: 13px; fill: #475569; }
+      .lbl { font-size: 13px; fill: #64748b; }
+      .lbl2 { font-size: 13px; fill: #7c3aed; }
+      .note { font-size: 13px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect width="1020" height="510" fill="#ffffff"/>
+
+  <text x="40" y="50" class="t" font-size="24" font-weight="700" fill="#0f172a">Agent 循环：从目标到结果的自主闭环</text>
+  <text x="40" y="78" class="t" font-size="14" fill="#64748b">LLM 负责决策，工具负责行动，环境负责反馈；每一步都可以写回记忆，供下一轮规划使用。</text>
+
+  <!-- Row A -->
+  <g>
+    <rect x="40" y="120" width="180" height="76" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+    <text x="60" y="152" class="t bt">目标 / 任务</text>
+    <text x="60" y="174" class="t bs">自然语言 + 成功判据</text>
+  </g>
+  <g>
+    <rect x="280" y="120" width="200" height="76" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="300" y="152" class="t bt">规划（LLM 决策）</text>
+    <text x="300" y="174" class="t bs">拆步骤、选工具、定终止</text>
+  </g>
+  <g>
+    <rect x="540" y="120" width="200" height="76" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="560" y="152" class="t bt">行动（工具调用）</text>
+    <text x="560" y="174" class="t bs">API / 代码 / 浏览器</text>
+  </g>
+  <g>
+    <rect x="800" y="120" width="180" height="76" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="820" y="152" class="t bt">环境</text>
+    <text x="820" y="174" class="t bs">外部系统与真实数据</text>
+  </g>
+
+  <line x1="220" y1="158" x2="272" y2="158" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="480" y1="158" x2="532" y2="158" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="740" y1="158" x2="792" y2="158" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Row B -->
+  <g>
+    <rect x="40" y="320" width="180" height="76" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="60" y="352" class="t bt">记忆</text>
+    <text x="60" y="374" class="t bs">上下文 · 向量库 · 轨迹</text>
+  </g>
+  <g>
+    <rect x="280" y="320" width="200" height="76" rx="12" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+    <text x="300" y="352" class="t bt">反思（可选）</text>
+    <text x="300" y="374" class="t bs">检查结果、修正计划</text>
+  </g>
+  <g>
+    <rect x="540" y="320" width="200" height="76" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="560" y="352" class="t bt">观察</text>
+    <text x="560" y="374" class="t bs">解析工具返回 / 报错</text>
+  </g>
+
+  <path d="M890,196 L890,358 L748,358" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="905" y="285" class="t lbl">结果</text>
+  <line x1="540" y1="358" x2="488" y2="358" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="280" y1="358" x2="228" y2="358" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M380,320 L380,204" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow-dash)"/>
+  <text x="392" y="266" class="t lbl2">修正计划 / 重试</text>
+
+  <rect x="40" y="432" width="940" height="46" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="60" y="461" class="t note">记忆在每一步读写：工作记忆留在上下文，长期记忆落到向量库或知识图谱，下一轮规划时自动注入。</text>
+</svg>
